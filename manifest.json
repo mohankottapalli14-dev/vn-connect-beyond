@@ -1,1 +1,42 @@
-
+{
+  "id": "/vn-connect-beyond/",
+  "name": "VN - CONNECT BEYOND",
+  "short_name": "VN",
+  "description": "A New World of Connection",
+  "start_url": "/vn-connect-beyond/",
+  "scope": "/vn-connect-beyond/",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait",
+  "background_color": "#080D18",
+  "theme_color": "#080D18",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": [
+    "social",
+    "communication"
+  ],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
