@@ -25,6 +25,7 @@ main{padding:16px}.view{display:none}.view.active{display:block}.head{display:fl
 .scan{text-align:center;padding:18px}.frame{width:min(260px,70vw);height:min(260px,70vw);margin:16px auto;border:2px solid var(--cyan);border-radius:25px;display:grid;place-items:center;background:#101e32}.frame span{font-size:60px;color:var(--cyan)}
 .toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:#1a2c43;color:white;padding:11px 15px;border:1px solid var(--line);border-radius:12px;z-index:60;display:none;max-width:92%;font-size:13px}
 .file-chip{display:inline-block;background:#0b1422;border:1px solid #ffffff30;border-radius:9px;padding:7px 9px;margin-top:5px;font-size:12px}.online{color:var(--good)}.offline{color:var(--muted)}
+.status-ring{width:52px;height:52px;border-radius:50%;padding:3px;background:linear-gradient(135deg,var(--blue),var(--cyan));flex:none}.status-ring.seen{background:#526078}.status-ring>div{width:100%;height:100%;border-radius:50%;background:#142238;border:2px solid #0c1727;display:grid;place-items:center;overflow:hidden;font-weight:800}.status-ring img{width:100%;height:100%;object-fit:cover}.status-viewer-media{width:100%;max-height:62dvh;object-fit:contain;border-radius:12px;background:#050a12}.status-progress{height:3px;background:#ffffff35;border-radius:5px;overflow:hidden;margin:0 0 14px}.status-progress>i{display:block;height:100%;background:var(--cyan);width:100%}.status-text-card{min-height:190px;display:grid;place-items:center;text-align:center;padding:24px;border-radius:14px;background:linear-gradient(135deg,#124a91,#15243b);font-size:22px;white-space:pre-wrap;overflow-wrap:anywhere}.status-meta{font-size:11px;color:var(--muted);margin-top:8px}
 @media(min-width:600px){.chat-screen{left:50%;transform:translateX(-50%);border-left:1px solid var(--line);border-right:1px solid var(--line)}}
 </style>
 </head>
@@ -44,7 +45,11 @@ main{padding:16px}.view{display:none}.view.active{display:block}.head{display:fl
  </div></div>
 </section>
 <section class="view" id="chatView"><div class="head"><div><h2>Chats</h2><div class="sub">Connect beyond boundaries</div></div><button class="primary" id="newChat">＋ New chat</button></div><input class="search" id="searchChats" placeholder="Search conversations"><div class="card" id="chatList"><div class="empty">Loading chats…</div></div></section>
-<section class="view" id="statusView"><div class="head"><div><h2>Status</h2><div class="sub">Share a moment with your people</div></div></div><div class="card status-create"><div class="ring">＋</div><div style="flex:1"><b>My status</b><div class="sub">Status publishing will be added in the Status stage.</div></div></div><div class="card empty"><div class="big">◉</div><b>No recent status</b><div class="sub">Status feature is not connected yet.</div></div></section>
+<section class="view" id="statusView">
+ <div class="head"><div><h2>Status</h2><div class="sub">Photos, videos and text · disappear after 24 hours</div></div><button class="primary" id="addStatusBtn">＋ Add</button></div>
+ <div class="card status-create" id="myStatusCard" style="cursor:pointer" onclick="openMyStatuses()"><div class="ring" id="myStatusAvatar">＋</div><div style="flex:1"><b>My status</b><div class="sub" id="myStatusHint">Tap Add to share a status</div></div><button class="secondary" onclick="event.stopPropagation();openStatusComposer()">＋</button></div>
+ <div class="sub" style="margin:18px 3px 9px">RECENT UPDATES</div><div class="card" id="statusList"><div class="empty">Loading statuses…</div></div>
+</section>
 <section class="view" id="scannerView"><div class="head"><div><h2>Scanner</h2><div class="sub">Scan a VN profile QR code</div></div></div><div class="card scan"><div class="frame"><span>▦</span></div><b>Scan to connect</b><p class="sub">QR scanner is a later development stage.</p><button class="primary" id="startScan">Open camera scanner</button><video id="video" playsinline style="display:none;width:100%;margin-top:12px;border-radius:14px"></video><div id="scanResult" class="sub"></div></div></section>
 </main>
 <nav class="nav" id="mainNav" style="display:none"><button class="active" data-view="chatView"><span>▣</span>Chat</button><button data-view="statusView"><span>◉</span>Status</button><button data-view="scannerView"><span>▦</span>Scanner</button></nav>
@@ -68,7 +73,7 @@ const $=id=>document.getElementById(id);
 let user=null,profile=null,active=null,chatRows=[],realtime=null,authMode='signin',loading=false;
 function toast(s){$('toast').textContent=s;$('toast').style.display='block';clearTimeout(window.__toastTimer);window.__toastTimer=setTimeout(()=>$('toast').style.display='none',3000)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function setView(id){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===id))}
+function setView(id){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===id));if(id==='statusView'&&user&&typeof loadStatuses==='function')loadStatuses()}
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>setView(b.dataset.view));
 function showAuth(){ $('authView').classList.add('active');['chatView','statusView','scannerView'].forEach(id=>$(id).classList.remove('active'));$('mainNav').style.display='none';$('chatScreen').classList.remove('open')}
 function showApp(){ $('authView').classList.remove('active');$('mainNav').style.display='grid';setView('chatView')}
@@ -281,6 +286,139 @@ db.auth.onAuthStateChange((_event,session)=>{if(session?.user&&!user){boot().cat
    fileInput.value='';
  };
  // Ensure own inserts are not double-rendered: realtime listener renders all inserts.
+})();
+</script>
+
+<script>
+/* VN STATUS: photo, video and text updates with 24-hour visibility. */
+(()=>{
+ const el=id=>document.getElementById(id);
+ let statusCache=[], viewingStatus=null, statusTimer=null;
+ const statusMax=50*1024*1024;
+ const statusName=p=>p?.display_name||p?.username||'VN User';
+ const statusEscape=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const statusPath=f=>`status/${user.id}/${Date.now()}_${f.name.replace(/[^a-zA-Z0-9._-]/g,'_')}`;
+ window.openStatusComposer=()=>{
+   if(!user)return toast('Sign in first.');
+   showModal(`<h3>Create status</h3>
+     <textarea class="field" id="statusText" rows="4" maxlength="700" placeholder="What is happening? (optional for photo/video)"></textarea>
+     <label class="muted" style="display:block;margin:0 0 7px">Add photo or video (optional)</label>
+     <input class="field" id="statusMedia" type="file" accept="image/*,video/*">
+     <div class="muted">Maximum 50 MB. Status expires after 24 hours.</div>
+     <div class="modal-actions"><button class="secondary" onclick="closeModal()">Cancel</button><button class="primary" id="publishStatusBtn">Share status</button></div>`);
+   el('publishStatusBtn').onclick=publishStatus;
+ };
+ async function publishStatus(){
+   const btn=el('publishStatusBtn');if(btn)btn.disabled=true;
+   try{
+     const content=el('statusText').value.trim(), file=el('statusMedia').files[0];
+     if(!content&&!file)throw new Error('Write text or choose a photo/video.');
+     if(file&&file.size>statusMax)throw new Error('File exceeds the 50 MB Supabase limit.');
+     let type='text',path=null,name=null;
+     if(file){
+       if(!file.type.startsWith('image/')&&!file.type.startsWith('video/'))throw new Error('Choose an image or video.');
+       type=file.type.startsWith('video/')?'video':'image';path=statusPath(file);name=file.name;
+       toast('Uploading status media…');
+       const {error:up}=await db.storage.from(BUCKET).upload(path,file,{upsert:false,contentType:file.type||'application/octet-stream'});
+       if(up)throw up;
+     }
+     const {error}=await db.from('statuses').insert({
+       user_id:user.id,status_type:type,content:content||null,media_url:path,media_name:name,
+       expires_at:new Date(Date.now()+24*60*60*1000).toISOString()
+     });
+     if(error)throw error;
+     closeModal();toast('Status shared.');await loadStatuses();
+   }catch(e){toast(e.message||'Could not publish status');if(btn)btn.disabled=false;}
+ }
+ window.openMyStatuses=async()=>{
+   const mine=statusCache.filter(x=>x.user_id===user.id);
+   if(!mine.length){openStatusComposer();return;}
+   await openStatusItem(mine[0].id);
+ };
+ window.loadStatuses=async()=>{
+   if(!user)return;
+   const list=el('statusList');if(!list)return;
+   list.innerHTML='<div class="empty">Loading statuses…</div>';
+   try{
+     const {data,error}=await db.from('statuses').select('*').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(200);
+     if(error)throw error;
+     statusCache=data||[];
+     const userIds=[...new Set(statusCache.map(x=>x.user_id))];
+     let profiles=[];
+     if(userIds.length){const {data:p,error:pe}=await db.from('profiles').select('id,username,display_name,avatar_url').in('id',userIds);if(pe)throw pe;profiles=p||[];}
+     const pmap=new Map(profiles.map(p=>[p.id,p]));
+     const grouped=new Map();
+     for(const st of statusCache){if(!grouped.has(st.user_id))grouped.set(st.user_id,[]);grouped.get(st.user_id).push(st);}
+     const groups=[...grouped.entries()].sort((a,b)=>(a[0]===user.id?-1:b[0]===user.id?1:0));
+     const own=grouped.get(user.id)||[];
+     el('myStatusHint').textContent=own.length?`${own.length} active update${own.length>1?'s':''} · tap to view`:'Tap Add to share a status';
+     el('myStatusAvatar').textContent=own.length?'●':'＋';
+     if(!groups.length){list.innerHTML='<div class="empty"><div class="big">◉</div><b>No recent status</b><div class="sub">Status updates from your connections appear here.</div></div>';return;}
+     let html='';
+     for(const [uid,items] of groups){
+       const p=pmap.get(uid),latest=items[0],isMine=uid===user.id;
+       let viewed=false;
+       if(!isMine){const {data:v}=await db.from('status_views').select('status_id').in('status_id',items.map(x=>x.id)).eq('viewer_id',user.id);viewed=(v||[]).length===items.length;}
+       let thumb='';
+       if(latest.status_type==='image'&&latest.media_url){const {data:u}=await db.storage.from(BUCKET).createSignedUrl(latest.media_url,900);if(u?.signedUrl)thumb=`<img src="${u.signedUrl}" alt="">`;}
+       html+=`<div class="row" data-status-user="${uid}"><div class="status-ring ${viewed?'seen':''}"><div>${thumb||statusEscape((statusName(p)[0]||'V').toUpperCase())}</div></div><div class="info"><b>${statusEscape(isMine?'My status':statusName(p))}</b><div class="preview">${statusEscape(latest.content|| (latest.status_type==='video'?'Video status':'Photo status'))}</div><div class="status-meta">${new Date(latest.created_at).toLocaleString()}</div></div><span class="sub">${items.length} update${items.length>1?'s':''}</span></div>`;
+     }
+     list.innerHTML=html;
+     list.querySelectorAll('[data-status-user]').forEach(row=>row.onclick=()=>{const items=grouped.get(row.dataset.statusUser)||[];if(items[0])openStatusItem(items[0].id);});
+   }catch(e){list.innerHTML=`<div class="empty">Could not load statuses.<div class="sub">${statusEscape(e.message)}</div></div>`;}
+ };
+ async function openStatusItem(id){
+   const st=statusCache.find(x=>x.id===id);if(!st)return toast('This status is no longer available.');
+   viewingStatus=st;
+   try{
+     if(st.user_id!==user.id){
+       const {error}=await db.from('status_views').upsert({status_id:st.id,viewer_id:user.id,viewed_at:new Date().toISOString()},{onConflict:'status_id,viewer_id'});
+       if(error)throw error;
+     }
+     const {data:owner}=await db.from('profiles').select('display_name,username').eq('id',st.user_id).maybeSingle();
+     let media='';
+     if(st.media_url){
+       const {data,error}=await db.storage.from(BUCKET).createSignedUrl(st.media_url,3600);
+       if(error)throw error;
+       const url=data.signedUrl;
+       media=st.status_type==='video'?`<video class="status-viewer-media" src="${url}" controls autoplay playsinline></video>`:`<img class="status-viewer-media" src="${url}" alt="Status photo">`;
+     }
+     const body=st.status_type==='text'?`<div class="status-text-card">${statusEscape(st.content)}</div>`:`${media}${st.content?`<p>${statusEscape(st.content)}</p>`:''}`;
+     const isMine=st.user_id===user.id;
+     showModal(`<div class="status-progress"><i></i></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>${statusEscape(isMine?'My status':statusName(owner))}</b><div class="status-meta">${new Date(st.created_at).toLocaleString()}</div></div><button class="icon-btn" id="closeStatusView">×</button></div><div style="margin-top:14px">${body}</div><div class="modal-actions" style="justify-content:space-between"><button class="secondary" id="statusViewersBtn">${isMine?'Viewers':'Reply'}</button><button class="secondary" id="nextStatusBtn">Next</button></div>`);
+     el('closeStatusView').onclick=()=>{clearTimeout(statusTimer);closeModal();};
+     el('statusViewersBtn').onclick=()=>isMine?showStatusViewers(st.id):replyToStatus(st);
+     el('nextStatusBtn').onclick=()=>{const all=statusCache.filter(x=>x.user_id===st.user_id);const i=all.findIndex(x=>x.id===st.id);if(all[i+1])openStatusItem(all[i+1].id);else{clearTimeout(statusTimer);closeModal();}};
+     await loadStatuses();
+     clearTimeout(statusTimer);statusTimer=setTimeout(()=>{if($('modalOverlay').classList.contains('show'))closeModal();},15000);
+   }catch(e){toast(e.message||'Could not open status');}
+ }
+ async function showStatusViewers(statusId){
+   try{
+     const {data:views,error}=await db.from('status_views').select('viewer_id,viewed_at').eq('status_id',statusId).order('viewed_at',{ascending:false});
+     if(error)throw error;
+     const ids=[...new Set((views||[]).map(v=>v.viewer_id))];let people=[];
+     if(ids.length){const {data,error:pe}=await db.from('profiles').select('id,display_name,username').in('id',ids);if(pe)throw pe;people=data||[];}
+     const map=new Map(people.map(p=>[p.id,p]));
+     showModal(`<h3>Status viewers (${views?.length||0})</h3>${views?.length?views.map(v=>{const p=map.get(v.viewer_id);return `<div class="row"><div class="avatar">${statusEscape((statusName(p)[0]||'V').toUpperCase())}</div><div class="info"><b>${statusEscape(statusName(p))}</b><div class="preview">@${statusEscape(p?.username||'')}</div></div><span class="sub">${new Date(v.viewed_at).toLocaleTimeString()}</span></div>`}).join(''):'<div class="empty">No views yet.</div>'}<div class="modal-actions"><button class="secondary" onclick="closeModal()">Close</button></div>`);
+   }catch(e){toast(e.message||'Could not load viewers');}
+ }
+ async function replyToStatus(st){
+   const text=prompt('Reply to this status');if(!text?.trim())return;
+   try{
+     if(st.user_id===user.id)throw new Error('You cannot reply to your own status.');
+     const {data:existing}=await db.from('conversation_members').select('conversation_id').eq('user_id',user.id);
+     const ids=(existing||[]).map(x=>x.conversation_id);
+     let conversationId=null;
+     if(ids.length){const {data:other}=await db.from('conversation_members').select('conversation_id').eq('user_id',st.user_id).in('conversation_id',ids);if(other?.length){const {data:c}=await db.from('conversations').select('id').eq('type','personal').eq('id',other[0].conversation_id).maybeSingle();conversationId=c?.id||null;}}
+     if(!conversationId){const {data:c,error}=await db.from('conversations').insert({type:'personal',created_by:user.id}).select().single();if(error)throw error;conversationId=c.id;const {error:me}=await db.from('conversation_members').insert([{conversation_id:conversationId,user_id:user.id},{conversation_id:conversationId,user_id:st.user_id}]);if(me)throw me;}
+     const {error}=await db.from('messages').insert({conversation_id:conversationId,sender_id:user.id,content:`Reply to status: ${text.trim()}`,message_type:'text'});
+     if(error)throw error;
+     clearTimeout(statusTimer);closeModal();await loadChats();await openChat(conversationId);toast('Status reply sent.');
+   }catch(e){toast(e.message||'Could not send reply');}
+ }
+ el('addStatusBtn').onclick=openStatusComposer;
+ // Function declarations at top-level are global in this classic script.
 })();
 </script>
 
