@@ -31,7 +31,7 @@ main{padding:16px}.view{display:none}.view.active{display:block}.head{display:fl
 </head>
 <body>
 <div class="app">
-<header><div class="brand"><div class="logo">VN</div><div><h1>VN</h1><small>CONNECT BEYOND</small></div></div><div><button class="icon-btn" id="profileBtn" aria-label="Profile">♙</button></div></header>
+<header><div class="brand"><div class="logo">VN</div><div><h1>VN</h1><small>CONNECT BEYOND</small></div></div><div style="display:flex;gap:7px"><button class="icon-btn" id="enablePushBtn" aria-label="Enable notifications" title="Enable notifications">🔔</button><button class="icon-btn" id="profileBtn" aria-label="Profile">♙</button></div></header>
 <main>
 <section id="authView" class="view active">
  <div class="auth-wrap"><div class="card auth-card">
@@ -70,6 +70,34 @@ const SUPABASE_PUBLISHABLE_KEY='sb_publishable_Ruuq-ngoZG09Bowc4hxXLw_0-nYKogj';
 const BUCKET='vn-chat-media';
 const {createClient}=supabase;
 const db=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+// Public VAPID key only. The matching private key remains in Supabase Secrets.
+const VN_VAPID_PUBLIC_KEY='BE7y8MFSbDtiCGom7VAvZ9orsR40c3U7lmbmrw7YK2r2piN3apKQ0Foy8KxFXV0us9l8zu_u6QUD3vzNeH425EY';
+const VN_PUSH_FUNCTION='vn-push-notifications-';
+function vapidBytes(base64String){const padding='='.repeat((4-base64String.length%4)%4);const base64=(base64String+padding).replace(/-/g,'+').replace(/_/g,'/');const raw=atob(base64);return Uint8Array.from([...raw].map(c=>c.charCodeAt(0)));}
+async function enableVNPush(){
+ if(!user)return toast('Sign in first.');
+ if(!('serviceWorker' in navigator)||!('PushManager' in window))return toast('Push notifications are not supported by this browser.');
+ if(!('Notification' in window))return toast('Notification permission is unavailable.');
+ try{
+  const permission=await Notification.requestPermission();
+  if(permission!=='granted')return toast('Notification permission was not granted.');
+  const registration=await navigator.serviceWorker.ready;
+  let subscription=await registration.pushManager.getSubscription();
+  if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:vapidBytes(VN_VAPID_PUBLIC_KEY)});
+  const json=subscription.toJSON();
+  const {error}=await db.from('push_subscriptions').upsert({user_id:user.id,endpoint:json.endpoint,subscription:json,updated_at:new Date().toISOString()},{onConflict:'endpoint'});
+  if(error)throw error;
+  toast('Notifications enabled on this device.');
+ }catch(e){console.error('VN push setup:',e);toast(e.message||'Could not enable notifications.');}
+}
+async function sendVNPush(eventType,recordId){
+ if(!recordId||!user)return;
+ try{const {data:{session}}=await db.auth.getSession();if(!session?.access_token)return;
+  const {data,error}=await db.functions.invoke(VN_PUSH_FUNCTION,{body:{event_type:eventType,record_id:recordId},headers:{Authorization:'Bearer '+session.access_token}});
+  if(error)console.error('VN notification function:',error,data||'');
+ }catch(e){console.error('VN push invoke failed:',e);}
+}
+$('enablePushBtn')?.addEventListener('click',enableVNPush);
 const $=id=>document.getElementById(id);
 let user=null,profile=null,active=null,chatRows=[],realtime=null,authMode='signin',loading=false,onlineChannel=null,onlineUsers=new Set();
 function toast(s){$('toast').textContent=s;$('toast').style.display='block';clearTimeout(window.__toastTimer);window.__toastTimer=setTimeout(()=>$('toast').style.display='none',3000)}
@@ -117,12 +145,12 @@ document.addEventListener('click',e=>{if(e.target.id==='groupStart')createGroup(
 async function openChat(id){try{let {data:c,error}=await db.from('conversations').select('*').eq('id',id).single();if(error)throw error;active=c;let title=c.title||'Personal chat';if(c.type==='personal'){let {data:members}=await db.from('conversation_members').select('user_id').eq('conversation_id',id);let other=members?.find(x=>x.user_id!==user.id);if(other){let {data:p}=await db.from('profiles').select('display_name,username').eq('id',other.user_id).maybeSingle();title=p?.display_name||p?.username||'VN User'}}$('activeName').textContent=title;$('activeAvatar').textContent=title[0].toUpperCase();$('chatSub').textContent=c.type==='group'?'Group chat':'VN chat';$('chatScreen').classList.add('open');await loadMessages();subscribeMessages(id)}catch(e){toast(e.message||'Could not open chat')}}
 async function loadMessages(){let {data,error}=await db.from('messages').select('*').eq('conversation_id',active.id).order('created_at',{ascending:true}).limit(300);if(error)throw error;let box=$('messages');box.innerHTML='';if(!data?.length)box.innerHTML='<div class="empty">Your conversation starts here.</div>';for(let m of (data||[]))await addBubble(m,false);box.scrollTop=box.scrollHeight}
 async function addBubble(m,scroll=true){let box=$('messages');let b=document.createElement('div');b.className='bubble'+(m.sender_id===user.id?' mine':'');if(m.content){let t=document.createElement('div');t.textContent=m.content;b.appendChild(t)}if(m.attachment_url){let a=document.createElement('a');a.className='file-chip';a.href='#';a.textContent='📎 '+(m.attachment_name||'Attachment');a.onclick=async e=>{e.preventDefault();let {data,error}=await db.storage.from(BUCKET).createSignedUrl(m.attachment_url,3600);if(error){toast(error.message);return}window.open(data.signedUrl,'_blank','noopener')};b.appendChild(a)}let sm=document.createElement('small');sm.textContent=(m.sender_id===user.id?'You':'Member')+' · '+new Date(m.created_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});b.appendChild(sm);box.appendChild(b);if(scroll)box.scrollTop=box.scrollHeight}
-async function sendMessage(){let text=$('message').value.trim();if(!text||!active)return;$('send').disabled=true;try{let {error}=await db.from('messages').insert({conversation_id:active.id,sender_id:user.id,content:text,message_type:'text'});if(error)throw error;$('message').value='';}catch(e){toast(e.message||'Message not sent')}finally{$('send').disabled=false}}
+async function sendMessage(){let text=$('message').value.trim();if(!text||!active)return;$('send').disabled=true;try{let {data,error}=await db.from('messages').insert({conversation_id:active.id,sender_id:user.id,content:text,message_type:'text'}).select('id').single();if(error)throw error;$('message').value='';if(data?.id)sendVNPush('new_message',data.id);}catch(e){toast(e.message||'Message not sent')}finally{$('send').disabled=false}}
 $('send').onclick=sendMessage;$('message').onkeydown=e=>{if(e.key==='Enter')sendMessage()};$('back').onclick=()=>{$('chatScreen').classList.remove('open');if(realtime){db.removeChannel(realtime);realtime=null}loadChats().catch(e=>toast(e.message))};
 function subscribeMessages(id){if(realtime)db.removeChannel(realtime);realtime=db.channel('vn-chat-'+id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'conversation_id=eq.'+id},payload=>{addBubble(payload.new).catch(()=>{});if(payload.new.sender_id!==user.id){db.from('message_receipts').upsert({message_id:payload.new.id,user_id:user.id,delivered_at:new Date().toISOString(),read_at:new Date().toISOString()}).then(()=>{})}}).subscribe()}
 function subscribeMemberships(){db.channel('vn-members-'+user.id).on('postgres_changes',{event:'*',schema:'public',table:'conversation_members',filter:'user_id=eq.'+user.id},()=>loadChats().catch(()=>{})).subscribe()}
 $('attach').onclick=()=>$('file').click();
-$('file').onchange=async()=>{let f=$('file').files[0];if(!f||!active)return;if(f.size>50*1024*1024){toast('File exceeds the current 50 MB plan limit.');$('file').value='';return}try{let clean=f.name.replace(/[^a-zA-Z0-9._-]/g,'_');let path=active.id+'/'+user.id+'/'+Date.now()+'_'+clean;toast('Uploading '+f.name+'…');let {error:upErr}=await db.storage.from(BUCKET).upload(path,f,{upsert:false,contentType:f.type||'application/octet-stream'});if(upErr)throw upErr;let kind=f.type.startsWith('image/')?'image':f.type.startsWith('video/')?'video':f.type.startsWith('audio/')?'audio':'document';let {error:msgErr}=await db.from('messages').insert({conversation_id:active.id,sender_id:user.id,content:'',message_type:kind,attachment_url:path,attachment_name:f.name,attachment_size:f.size});if(msgErr)throw msgErr;toast('File sent.')}catch(e){toast(e.message||'Upload failed')}finally{$('file').value=''}};
+$('file').onchange=async()=>{let f=$('file').files[0];if(!f||!active)return;if(f.size>50*1024*1024){toast('File exceeds the current 50 MB plan limit.');$('file').value='';return}try{let clean=f.name.replace(/[^a-zA-Z0-9._-]/g,'_');let path=active.id+'/'+user.id+'/'+Date.now()+'_'+clean;toast('Uploading '+f.name+'…');let {error:upErr}=await db.storage.from(BUCKET).upload(path,f,{upsert:false,contentType:f.type||'application/octet-stream'});if(upErr)throw upErr;let kind=f.type.startsWith('image/')?'image':f.type.startsWith('video/')?'video':f.type.startsWith('audio/')?'audio':'document';let {data:msgData,error:msgErr}=await db.from('messages').insert({conversation_id:active.id,sender_id:user.id,content:'',message_type:kind,attachment_url:path,attachment_name:f.name,attachment_size:f.size}).select('id').single();if(msgErr)throw msgErr;if(msgData?.id)sendVNPush('new_message',msgData.id);toast('File sent.')}catch(e){toast(e.message||'Upload failed')}finally{$('file').value=''}};
 $('chatOptions').onclick=async()=>{if(!active)return;let choice=prompt('Chat options: type "members" to view members, or "pin" to pin the latest message.');if(choice==='members'){let {data:ms}=await db.from('conversation_members').select('user_id').eq('conversation_id',active.id);let names=[];for(let m of ms||[]){let {data:p}=await db.from('profiles').select('display_name,username').eq('id',m.user_id).maybeSingle();names.push(p?.display_name||p?.username||'VN user')}alert('Members:\\n'+names.join('\\n'))}else if(choice==='pin'){let {data:m}=await db.from('messages').select('id').eq('conversation_id',active.id).order('created_at',{ascending:false}).limit(1).maybeSingle();if(m){let {error}=await db.from('messages').update({is_pinned:true}).eq('id',m.id).eq('sender_id',user.id);toast(error?error.message:'Pin request sent (own latest message only).')}}};
 $('profileBtn').onclick=async()=>{if(!user)return;let action=prompt('Signed in as '+(profile?.display_name||user.email)+'\\nType "profile" to edit display name, or "logout" to sign out.');if(action==='logout'){await db.auth.signOut();if(onlineChannel){db.removeChannel(onlineChannel);onlineChannel=null}onlineUsers.clear();user=null;showAuth();setAuthMode('signin')}else if(action==='profile'){let display=prompt('Display name',profile?.display_name||'');if(display?.trim()){let {error}=await db.from('profiles').update({display_name:display.trim()}).eq('id',user.id);if(error)toast(error.message);else{profile.display_name=display.trim();toast('Profile updated')}}}};
 $('startScan').onclick=async()=>{if(!('BarcodeDetector'in window)){toast('QR scanning is not supported in this browser.');return}try{let stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}),v=$('video');v.srcObject=stream;v.style.display='block';await v.play();let detector=new BarcodeDetector({formats:['qr_code']});let scanning=true;async function scan(){if(!scanning||!v.srcObject)return;try{let codes=await detector.detect(v);if(codes.length){scanning=false;stream.getTracks().forEach(t=>t.stop());v.srcObject=null;v.style.display='none';await handleVNQr(codes[0].rawValue);return}}catch(e){}requestAnimationFrame(scan)}scan()}catch(e){toast('Camera permission denied or unavailable.')}}
@@ -316,8 +344,8 @@ db.auth.onAuthStateChange((_event,session)=>{if(session?.user&&!user){boot().cat
        try{
          const {error:up}=await db.storage.from(BUCKET).upload(path,blob,{contentType:blob.type});
          if(up)throw up;
-         const {error}=await db.from('messages').insert({conversation_id:active.id,sender_id:user.id,content:'Voice message',message_type:'audio',attachment_url:path,attachment_name:'Voice message.webm',attachment_size:blob.size});
-         if(error)throw error;notify('Voice message sent.');
+         const {data:msgData,error}=await db.from('messages').insert({conversation_id:active.id,sender_id:user.id,content:'Voice message',message_type:'audio',attachment_url:path,attachment_name:'Voice message.webm',attachment_size:blob.size}).select('id').single();
+         if(error)throw error;if(msgData?.id)sendVNPush('new_message',msgData.id);notify('Voice message sent.');
        }catch(e){notify(e.message||'Voice upload failed');}
      };
      mediaRecorder.start();$v('voiceRecord').textContent='■';notify('Recording… tap ■ to stop');
@@ -337,8 +365,8 @@ db.auth.onAuthStateChange((_event,session)=>{if(session?.user&&!user){boot().cat
        const {error:up}=await db.storage.from(BUCKET).upload(path,f,{upsert:false,contentType:f.type||'application/octet-stream'});
        if(up)throw up;
        const kind=f.type.startsWith('image/')?'image':f.type.startsWith('video/')?'video':f.type.startsWith('audio/')?'audio':'document';
-       const {error}=await db.from('messages').insert({conversation_id:active.id,sender_id:user.id,content:'',message_type:kind,attachment_url:path,attachment_name:f.name,attachment_size:f.size});
-       if(error)throw error;notify(f.name+' sent');
+       const {data:msgData,error}=await db.from('messages').insert({conversation_id:active.id,sender_id:user.id,content:'',message_type:kind,attachment_url:path,attachment_name:f.name,attachment_size:f.size}).select('id').single();
+       if(error)throw error;if(msgData?.id)sendVNPush('new_message',msgData.id);notify(f.name+' sent');
      }catch(e){notify(e.message||'Upload failed');}
    }
    fileInput.value='';
@@ -504,13 +532,59 @@ async function handleVNQr(raw){
      }
      const body=st.status_type==='text'?`<div class="status-text-card">${statusEscape(st.content)}</div>`:`${media}${st.content?`<p>${statusEscape(st.content)}</p>`:''}`;
      const isMine=st.user_id===user.id;
-     showModal(`<div class="status-progress"><i></i></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>${statusEscape(isMine?'My status':statusName(owner))}</b><div class="status-meta">${new Date(st.created_at).toLocaleString()}</div></div><button class="icon-btn" id="closeStatusView">×</button></div><div style="margin-top:14px">${body}</div><div class="modal-actions" style="justify-content:space-between"><button class="secondary" id="statusViewersBtn">${isMine?'Viewers':'Reply'}</button><button class="secondary" id="nextStatusBtn">Next</button></div>`);
+     showModal(`<div class="status-progress"><i></i></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>${statusEscape(isMine?'My status':statusName(owner))}</b><div class="status-meta">${new Date(st.created_at).toLocaleString()}</div></div><button class="icon-btn" id="closeStatusView">×</button></div><div style="margin-top:14px">${body}</div><div class="modal-actions" style="justify-content:space-between;flex-wrap:wrap"><button class="secondary" id="statusLikeBtn">♥ Like</button><button class="secondary" id="statusCommentBtn">💬 Comment</button><button class="secondary" id="statusShareBtn">↗ Share</button><button class="secondary" id="statusDownloadBtn">↓ Download</button></div><div class="modal-actions" style="justify-content:space-between"><button class="secondary" id="statusViewersBtn">${isMine?'Viewers':'Reply'}</button><button class="secondary" id="nextStatusBtn">Next</button></div>`);
      el('closeStatusView').onclick=()=>{clearTimeout(statusTimer);closeModal();};
      el('statusViewersBtn').onclick=()=>isMine?showStatusViewers(st.id):replyToStatus(st);
+     el('statusLikeBtn').onclick=()=>likeStatus(st);
+     el('statusCommentBtn').onclick=()=>commentStatus(st);
+     el('statusShareBtn').onclick=()=>shareStatus(st,owner);
+     el('statusDownloadBtn').onclick=()=>downloadStatus(st);
      el('nextStatusBtn').onclick=()=>{const all=statusCache.filter(x=>x.user_id===st.user_id);const i=all.findIndex(x=>x.id===st.id);if(all[i+1])openStatusItem(all[i+1].id);else{clearTimeout(statusTimer);closeModal();}};
      await loadStatuses();
      clearTimeout(statusTimer);statusTimer=setTimeout(()=>{if($('modalOverlay').classList.contains('show'))closeModal();},15000);
    }catch(e){toast(e.message||'Could not open status');}
+ }
+ async function likeStatus(st){
+   if(st.user_id===user.id)return toast('You cannot like your own status.');
+   try{
+     const {data:existing,error:checkError}=await db.from('status_likes').select('id').eq('status_id',st.id).eq('user_id',user.id).maybeSingle();
+     if(checkError)throw checkError;
+     if(existing){toast('You already liked this status.');return;}
+     const {data,error}=await db.from('status_likes').insert({status_id:st.id,user_id:user.id}).select('id').single();
+     if(error)throw error;
+     sendVNPush('status_like',data.id);toast('Status liked.');
+   }catch(e){toast(e.message||'Could not like status');}
+ }
+ async function commentStatus(st){
+   if(st.user_id===user.id)return toast('You cannot comment on your own status.');
+   const value=prompt('Write a comment (up to 1000 characters)');if(!value?.trim())return;
+   try{
+     const {data,error}=await db.from('status_comments').insert({status_id:st.id,user_id:user.id,comment:value.trim()}).select('id').single();
+     if(error)throw error;
+     sendVNPush('status_comment',data.id);toast('Comment posted.');
+   }catch(e){toast(e.message||'Could not post comment');}
+ }
+ async function shareStatus(st,owner){
+   const shareText=`${statusName(owner)} shared a VN status${st.content?': '+st.content:''}`;
+   const shareUrl=location.origin+'/vn-connect-beyond/';
+   try{
+     const {error}=await db.from('status_shares').insert({status_id:st.id,user_id:user.id});if(error)throw error;
+     if(navigator.share)await navigator.share({title:'VN — CONNECT BEYOND',text:shareText,url:shareUrl});
+     else if(navigator.clipboard){await navigator.clipboard.writeText(shareText+' '+shareUrl);toast('Status details copied to clipboard.');}
+     else toast('Sharing is not supported on this device.');
+   }catch(e){if(e.name!=='AbortError')toast(e.message||'Could not share status');}
+ }
+ async function downloadStatus(st){
+   try{
+     if(st.media_url){
+       const {data,error}=await db.storage.from(BUCKET).createSignedUrl(st.media_url,300,{download:st.media_name||true});
+       if(error)throw error;
+       const a=document.createElement('a');a.href=data.signedUrl;a.download=st.media_name||'vn-status';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
+     }else{
+       const blob=new Blob([st.content||''],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='vn-status.txt';a.click();URL.revokeObjectURL(url);
+     }
+     toast('Download started.');
+   }catch(e){toast(e.message||'Could not download status');}
  }
  async function showStatusViewers(statusId){
    try{
