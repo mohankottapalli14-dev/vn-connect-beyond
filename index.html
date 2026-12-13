@@ -18,6 +18,7 @@ main{padding:16px}.view{display:none}.view.active{display:block}.head{display:fl
 .card{background:linear-gradient(145deg,#111e31,#0e1929);border:1px solid var(--line);border-radius:17px;overflow:hidden}.row{display:flex;align-items:center;gap:12px;padding:13px;border-bottom:1px solid #26395488;cursor:pointer}.row:last-child{border-bottom:0}.avatar{width:46px;height:46px;flex:none;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#1677ff,#17406c);font-weight:800}.info{min-width:0;flex:1}.preview{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}.empty{text-align:center;padding:34px 16px;color:var(--muted)}.big{font-size:36px;margin-bottom:9px}
 .primary,.secondary,.danger{border:0;padding:11px 14px;border-radius:12px;font-weight:700}.primary{background:linear-gradient(100deg,var(--blue),#159fff);color:white}.secondary{border:1px solid var(--line);background:var(--panel);color:white}.danger{background:#48202b;color:#ffdce2}
 .search,.field{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:13px;color:white;outline:none;margin-bottom:12px}.field:focus,.search:focus{border-color:var(--blue)}
+.contacts-fab{position:fixed;right:max(18px,calc((100vw - 760px)/2 + 18px));bottom:calc(82px + env(safe-area-inset-bottom));z-index:9;width:58px;height:58px;border:1px solid #63b9ff;border-radius:50%;background:linear-gradient(145deg,#1677ff,#159fff);color:#fff;font-size:34px;line-height:1;display:none;align-items:center;justify-content:center;box-shadow:0 8px 24px #0009,0 0 0 4px #1677ff22}.contacts-fab{display:flex}.contacts-fab:active{transform:scale(.96)}
 .nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(760px,100%);padding:8px 14px calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,1fr);background:#0b1422f5;border-top:1px solid var(--line);z-index:10}.nav button{border:0;background:transparent;color:var(--muted);padding:7px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px}.nav button span:first-child{font-size:20px}.nav button.active{color:var(--cyan);background:#1677ff18;border-radius:12px}
 .chat-screen{display:none;position:fixed;inset:0;background:var(--bg);z-index:20;max-width:760px;margin:auto;flex-direction:column}.chat-screen.open{display:flex}.chat-top{display:flex;align-items:center;gap:9px;padding:10px;border-bottom:1px solid var(--line);background:#0b1422}.chat-top .avatar{width:39px;height:39px}.who{flex:1;min-width:0}.who small{display:block;color:var(--cyan);font-size:11px}.messages{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:9px}.bubble{max-width:84%;padding:10px 12px;border-radius:15px;background:#17263b;border:1px solid #263b58;font-size:14px;align-self:flex-start;overflow-wrap:anywhere;white-space:pre-wrap}.bubble.mine{align-self:flex-end;background:linear-gradient(130deg,#125dcc,#1677ff)}.bubble small{display:block;text-align:right;color:#d4e7ffb0;font-size:9px;margin-top:5px}.bubble a{color:#fff}.composer-wrap{padding:9px 10px calc(9px + env(safe-area-inset-bottom));background:#0b1422;border-top:1px solid var(--line)}.composer{display:flex;gap:6px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:5px}.composer input{min-width:0;flex:1;background:transparent;border:0;outline:0;color:white;padding:9px}.attach{border:0;background:transparent;color:var(--cyan);font-size:23px;width:34px}.send{width:40px;height:40px;border:0;border-radius:12px;background:var(--blue);color:white;font-size:18px}.hint{font-size:10px;color:var(--muted);padding:5px 7px 0}
 .overlay{position:fixed;inset:0;background:#000a;z-index:40;display:none;align-items:center;justify-content:center;padding:18px}.overlay.show{display:flex}.modal{width:min(440px,100%);max-height:88dvh;overflow:auto;background:#101a2b;border:1px solid var(--line);border-radius:18px;padding:18px}.modal h3{margin:0 0 14px}.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
@@ -67,7 +68,7 @@ main{padding:16px}.view{display:none}.view.active{display:block}.head{display:fl
   <p class="muted" style="margin-bottom:0">VN uses secure Supabase authentication. Your password is not stored in this app.</p>
  </div></div>
 </section>
-<section class="view" id="chatView"><div class="head"><div><h2>Chats</h2><div class="sub">Connect beyond boundaries</div></div><button class="primary" id="newChat">＋ New chat</button></div><div class="story-rail-wrap"><div class="story-rail-head"><b>Stories</b><button class="story-add" id="chatAddStory" type="button">＋ Add</button></div><div class="story-rail" id="chatStoryRail"><div class="story-loading">Loading stories…</div></div></div><div class="translation-settings"><label for="translationLanguage">Translate messages to</label><select id="translationLanguage" class="translation-select"><option value="te" selected>Telugu</option><option value="en">English</option><option value="hi">Hindi</option></select></div><input class="search" id="searchChats" placeholder="Search conversations"><div class="card" id="chatList"><div class="empty">Loading chats…</div></div></section>
+<section class="view" id="chatView"><div class="head"><div><h2>Chats</h2><div class="sub">Connect beyond boundaries</div></div></div><div class="story-rail-wrap"><div class="story-rail-head"><b>Stories</b><button class="story-add" id="chatAddStory" type="button">＋ Add</button></div><div class="story-rail" id="chatStoryRail"><div class="story-loading">Loading stories…</div></div></div><div class="translation-settings"><label for="translationLanguage">Translate messages to</label><select id="translationLanguage" class="translation-select"><option value="te" selected>Telugu</option><option value="en">English</option><option value="hi">Hindi</option></select></div><input class="search" id="searchChats" placeholder="Search conversations"><div class="card" id="chatList"><div class="empty">Loading chats…</div></div></section>
 <section class="view" id="statusView">
  <div class="head"><div><h2>Status</h2><div class="sub">Photos, videos and text · disappear after 24 hours</div></div><button class="primary" id="addStatusBtn">＋ Add</button></div>
  <div class="card status-create" id="myStatusCard" style="cursor:pointer" onclick="openMyStatuses()"><div class="ring" id="myStatusAvatar">＋</div><div style="flex:1"><b>My status</b><div class="sub" id="myStatusHint">Tap Add to share a status</div></div><button class="secondary" onclick="event.stopPropagation();openStatusComposer()">＋</button></div>
@@ -75,6 +76,7 @@ main{padding:16px}.view{display:none}.view.active{display:block}.head{display:fl
 </section>
 <section class="view" id="scannerView"><div class="head"><div><h2>Scanner</h2><div class="sub">Scan a VN profile QR code</div></div></div><div class="card scan"><div class="frame"><span>▦</span></div><b>Scan to connect</b><p class="sub">Scan another VN member QR code to view their profile and start a chat.</p><button class="primary" id="startScan">Open camera scanner</button><video id="video" playsinline style="display:none;width:100%;margin-top:12px;border-radius:14px"></video><div id="scanResult" class="sub"></div></div></section>
 </main>
+<button class="contacts-fab" id="newChat" type="button" aria-label="Contacts" title="Contacts">＋</button>
 <nav class="nav" id="mainNav" style="display:none"><button class="active" data-view="chatView"><span>▣</span>Chat</button><button data-view="statusView"><span>◉</span>Status</button><button data-view="scannerView"><span>▦</span>Scanner</button></nav>
 </div>
 <div class="chat-screen" id="chatScreen">
@@ -150,9 +152,9 @@ $('enablePushBtn')?.addEventListener('click',enableVNPush);
 let user=null,profile=null,active=null,chatRows=[],realtime=null,authMode='signin',loading=false,onlineChannel=null,onlineUsers=new Set();
 function toast(s){$('toast').textContent=s;$('toast').style.display='block';clearTimeout(window.__toastTimer);window.__toastTimer=setTimeout(()=>$('toast').style.display='none',3000)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function setView(id){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===id));if((id==='statusView'||id==='chatView')&&user&&typeof loadStatuses==='function')loadStatuses()}
+function setView(id){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===id));const fab=document.getElementById('newChat');if(fab)fab.style.display=id==='chatView'?'flex':'none';if((id==='statusView'||id==='chatView')&&user&&typeof loadStatuses==='function')loadStatuses()}
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>setView(b.dataset.view));
-function showAuth(){ $('authView').classList.add('active');['chatView','statusView','scannerView'].forEach(id=>$(id).classList.remove('active'));$('mainNav').style.display='none';$('chatScreen').classList.remove('open')}
+function showAuth(){ $('authView').classList.add('active');['chatView','statusView','scannerView'].forEach(id=>$(id).classList.remove('active'));$('mainNav').style.display='none';$('chatScreen').classList.remove('open');const fab=$('newChat');if(fab)fab.style.display='none'}
 function showApp(){ $('authView').classList.remove('active');$('mainNav').style.display='grid';setView('chatView')}
 function setAuthMode(mode){authMode=mode;let signup=mode==='signup';$('authTitle').textContent=signup?'Create your VN account':'Welcome to VN';$('authDesc').textContent=signup?'Create an account to start connecting.':'Sign in to start connecting.';$('signupNameWrap').style.display=signup?'block':'none';$('authSubmit').textContent=signup?'Create account':'Sign in';$('toggleAuth').textContent=signup?'I already have an account':'Create an account';$('password').autocomplete=signup?'new-password':'current-password'}
 $('toggleAuth').onclick=()=>setAuthMode(authMode==='signin'?'signup':'signin');
@@ -185,7 +187,78 @@ $('searchChats').oninput=e=>renderChats(e.target.value);
 function showModal(html){$('modal').innerHTML=html;$('modalOverlay').classList.add('show')}
 function closeModal(){$('modalOverlay').classList.remove('show')}
 $('modalOverlay').addEventListener('click',e=>{if(e.target===$('modalOverlay'))closeModal()});
-$('newChat').onclick=()=>showModal(`<h3>Start a conversation</h3><input class="field" id="userSearch" placeholder="Search username or display name"><div id="userResults" class="card"><div class="empty">Type at least 2 characters.</div></div><div class="modal-actions"><button class="secondary" onclick="closeModal()">Close</button><button class="primary" id="groupStart">Create group</button></div>`);
+
+// Phone Contacts: uses the Android/Chrome Contact Picker only after the user taps the button.
+function normalizeVNPhone(raw){
+ let n=String(raw||'').replace(/[^\d+]/g,'');
+ if(n.startsWith('00'))n='+'+n.slice(2);
+ if(!n.startsWith('+')){
+   const digits=n.replace(/\D/g,'');
+   n=digits.length===10?'+91'+digits:(digits.length>10?'+'+digits:digits);
+ }
+ return n;
+}
+async function importPhoneContacts(){
+ const result=$('phoneContactResults'),btn=$('importPhoneContacts');
+ if(!user)return toast('Please sign in first.');
+ if(!('contacts' in navigator)&&!('ContactsManager' in window)){
+   return toast('ఈ ఫోన్ బ్రౌజర్‌లో Contacts Picker అందుబాటులో లేదు. Chrome లో ప్రయత్నించండి.');
+ }
+ try{
+   btn.disabled=true;btn.textContent='కాంటాక్ట్స్ చదువుతున్నాం…';
+   const selected=await navigator.contacts.select(['name','tel'],{multiple:true});
+   const contacts=(selected||[]).map(c=>({name:(c.name||[])[0]||'Contact',phone:normalizeVNPhone((c.tel||[])[0]||'')})).filter(c=>c.phone.startsWith('+'));
+   const unique=[...new Map(contacts.map(c=>[c.phone,c])).values()];
+   if(!unique.length){toast('ఫోన్ నంబర్లు ఉన్న కాంటాక్ట్స్ ఎంచుకోలేదు.');return;}
+   result.style.display='block';result.innerHTML='<div class="empty">VN సభ్యులను వెతుకుతున్నాం…</div>';
+   const numbers=unique.map(c=>c.phone);
+   const {data:members,error}=await db.rpc('vn_find_contacts',{phone_numbers:numbers});
+   if(error)throw error;
+   const byPhone=new Map(); // RPC intentionally returns matching profiles only; map by returned number when available.
+   const matchedIds=new Set((members||[]).map(m=>m.id));
+   const matched=(members||[]);
+   const unmatched=unique.filter(c=>!matched.some(m=>m.phone_number===c.phone));
+   let html='';
+   if(matched.length){
+     html+='<div class="sub" style="padding:10px 12px;color:#35d5ff">VN లో ఉన్నవారు</div>';
+     html+=matched.map(m=>`<div class="row" data-contact-user="${esc(m.id)}"><div class="avatar">${esc((m.display_name||m.username||'V')[0].toUpperCase())}</div><div class="info"><b>${esc(m.display_name||m.username||'VN User')}</b><div class="preview">@${esc(m.username||'')}</div></div><button class="secondary">Chat</button></div>`).join('');
+   }
+   if(unmatched.length){
+     html+='<div class="sub" style="padding:10px 12px;color:#35d5ff">VN లో ఇంకా చేరనివారు</div>';
+     html+=unmatched.map((c,i)=>`<div class="row"><div class="avatar">${esc((c.name||'C')[0].toUpperCase())}</div><div class="info"><b>${esc(c.name)}</b><div class="preview">${esc(c.phone)}</div></div><button class="secondary" data-invite="${i}">Invite</button></div>`).join('');
+   }
+   if(!matched.length&&!unmatched.length)html='<div class="empty">ఎంచుకున్న కాంటాక్ట్స్ లేవు.</div>';
+   result.innerHTML=html||'<div class="empty">ఫలితాలు లేవు.</div>';
+   result.querySelectorAll('[data-contact-user]').forEach(row=>row.onclick=()=>startPersonal(row.dataset.contactUser));
+   result.querySelectorAll('[data-invite]').forEach(button=>button.onclick=async()=>{
+     const c=unmatched[Number(button.dataset.invite)];const invite=location.origin+'/vn-connect-beyond/';
+     const message=`${c.name}, VN — CONNECT BEYOND యాప్‌లో చేరండి: ${invite}`;
+     if(navigator.share){try{await navigator.share({title:'Join VN',text:message});}catch(e){}}
+     else if(navigator.clipboard){await navigator.clipboard.writeText(message);toast('ఆహ్వాన లింక్ కాపీ అయింది.');}
+     else toast(message);
+   });
+   toast(`${matched.length} VN సభ్యులు, ${unmatched.length} ఇతర కాంటాక్ట్స్.`);
+ }catch(e){
+   console.error('VN contacts:',e);
+   toast(e.message||'కాంటాక్ట్స్ తెరవలేకపోయాం.');
+ }finally{
+   if(btn){btn.disabled=false;btn.textContent='📱 Import phone contacts';}
+ }
+}
+
+$('newChat').onclick=()=>{
+ showModal(`<h3>Contacts</h3>
+ <div class="muted" style="margin:0 0 12px">ఫోన్ కాంటాక్ట్స్ ఎంచుకోండి. VN సభ్యులతో చాట్ చేయండి; ఇతరులకు ఆహ్వానం పంపండి.</div>
+ <button class="primary" id="importPhoneContacts" type="button" style="width:100%;margin-bottom:10px">＋ ఫోన్ కాంటాక్ట్స్ తెరవండి</button>
+ <div id="phoneContactResults" class="card" style="margin-bottom:12px;display:none"></div>
+ <div class="sub" style="margin:10px 0">VN యూజర్ పేరు ద్వారా వెతకండి</div>
+ <input class="field" id="userSearch" placeholder="Search username or display name">
+ <div id="userResults" class="card"><div class="empty">Type at least 2 characters.</div></div>
+ <div class="modal-actions"><button class="secondary" onclick="closeModal()">Close</button><button class="primary" id="groupStart">Create group</button></div>`);
+ const b=$('importPhoneContacts');if(b)b.onclick=importPhoneContacts;
+ // Open the native contact picker directly from the user's plus-button action.
+ importPhoneContacts();
+};
 document.addEventListener('input',async e=>{if(e.target.id==='userSearch'){let q=e.target.value.trim().replace(/^@/,'');if(q.length<2){$('userResults').innerHTML='<div class="empty">Type at least 2 characters.</div>';return}let {data,error}=await db.from('profiles').select('id,username,display_name,avatar_url').or(`username.ilike.%${q}%,display_name.ilike.%${q}%`).neq('id',user.id).limit(15);if(error){$('userResults').innerHTML='<div class="empty">Search failed.</div>';return}const {data:blocked}=await db.from('user_blocks').select('blocked_id').eq('blocker_id',user.id);const blockedIds=new Set((blocked||[]).map(x=>x.blocked_id));data=(data||[]).filter(p=>!blockedIds.has(p.id));$('userResults').innerHTML=data?.length?data.map(p=>`<div class="row" data-user="${p.id}"><div class="avatar">${esc((p.display_name||p.username||'V')[0].toUpperCase())}</div><div class="info"><b>${onlineUsers.has(p.id)?'<i class="online-dot"></i>':''}${esc(p.display_name||p.username)}</b><div class="preview">@${esc(p.username||'')} ${onlineUsers.has(p.id)?'· Online':'· Offline'}</div></div><button class="secondary">Chat</button></div>`).join(''):'<div class="empty">No users found.</div>';$('userResults').querySelectorAll('[data-user]').forEach(r=>r.onclick=()=>startPersonal(r.dataset.user))}});
 async function startPersonal(otherId){try{const {data:blocked,error:blockErr}=await db.from('user_blocks').select('blocked_id').eq('blocker_id',user.id).eq('blocked_id',otherId).maybeSingle();if(blockErr)throw blockErr;if(blocked)throw new Error('You blocked this user. Unblock them to start a chat.');closeModal();let {data:existing}=await db.from('conversation_members').select('conversation_id').eq('user_id',user.id);let ids=(existing||[]).map(x=>x.conversation_id);if(ids.length){let {data:other}=await db.from('conversation_members').select('conversation_id').eq('user_id',otherId).in('conversation_id',ids);if(other?.length){let {data:c}=await db.from('conversations').select('*').eq('id',other[0].conversation_id).eq('type','personal').maybeSingle();if(c){await openChat(c.id);return}}}let {data:c,error}=await db.from('conversations').insert({type:'personal',created_by:user.id}).select().single();if(error)throw error;let {error:meErr}=await db.from('conversation_members').insert({conversation_id:c.id,user_id:user.id});if(meErr)throw meErr;let {error:themErr}=await db.from('conversation_members').insert({conversation_id:c.id,user_id:otherId});if(themErr)throw themErr;await loadChats();await openChat(c.id)}catch(e){toast(e.message||'Could not start chat')}}
 async function createGroup(){let title=prompt('Group name');if(!title?.trim())return;let names=prompt('Enter member usernames separated by commas (without @). Include at least one member:');if(!names?.trim())return;try{let usernames=names.split(',').map(x=>x.trim().replace(/^@/,'').toLowerCase()).filter(Boolean);let {data:people,error}=await db.from('profiles').select('id,username').in('username',usernames);if(error)throw error;let found=new Set((people||[]).map(p=>p.username));let missing=usernames.filter(n=>!found.has(n));if(missing.length)throw new Error('Unknown username(s): '+missing.join(', '));let {data:c,error:ce}=await db.from('conversations').insert({type:'group',title:title.trim(),created_by:user.id}).select().single();if(ce)throw ce;let members=[user.id,...people.map(p=>p.id)];let {error:me}=await db.from('conversation_members').insert(members.map(user_id=>({conversation_id:c.id,user_id})));if(me)throw me;closeModal();await loadChats();await openChat(c.id)}catch(e){toast(e.message||'Group creation failed')}}
@@ -206,12 +279,14 @@ async function openAccountSecurity(){
  showModal(`<h3>Account & Privacy</h3>
   <div class="card" style="padding:12px;margin-bottom:12px"><b>${esc(profile?.display_name||user.email||'VN User')}</b><div class="sub">@${esc(profile?.username||'')}</div></div>
   <button class="secondary" id="privacyEditProfile" style="width:100%;margin:5px 0">Edit display name</button>
+  <button class="secondary" id="privacyPhoneNumber" style="width:100%;margin:5px 0">Add / update phone number</button>
   <button class="secondary" id="privacyBlockUser" style="width:100%;margin:5px 0">Block a user</button>
   <button class="secondary" id="privacyBlockedList" style="width:100%;margin:5px 0">Manage blocked users</button>
   <button class="secondary" id="privacyReportUser" style="width:100%;margin:5px 0">Report a user</button>
   <div class="muted" style="margin-top:10px">Blocking and reporting are stored in your VN account. Use reports for abuse, spam or unsafe behaviour.</div>
   <div class="modal-actions"><button class="danger" id="privacyLogout">Log out</button><button class="secondary" onclick="closeModal()">Close</button></div>`);
  $('privacyEditProfile').onclick=async()=>{const display=prompt('Display name',profile?.display_name||'');if(!display?.trim())return;const {error}=await db.from('profiles').update({display_name:display.trim()}).eq('id',user.id);if(error)toast(error.message);else{profile.display_name=display.trim();toast('Profile updated');openAccountSecurity();}};
+ $('privacyPhoneNumber').onclick=async()=>{const raw=prompt('Enter your phone number with country code (example: +919876543210)',profile?.phone_number||'');if(raw===null)return;const digits=raw.replace(/[\\s()-]/g,'');if(!/^\\+[1-9]\\d{7,14}$/.test(digits)){toast('Use international format, for example +919876543210');return;}const {error}=await db.from('profiles').update({phone_number:digits}).eq('id',user.id);if(error){toast(error.message);return;}profile.phone_number=digits;toast('Phone number saved. Make sure it belongs to you.');openAccountSecurity();};
  $('privacyBlockUser').onclick=()=>promptBlockUser();
  $('privacyBlockedList').onclick=()=>showBlockedUsers();
  $('privacyReportUser').onclick=()=>promptReportUser();
