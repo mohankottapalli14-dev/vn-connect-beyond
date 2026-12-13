@@ -97,8 +97,8 @@ async function sendVNPush(eventType,recordId){
   if(error)console.error('VN notification function:',error,data||'');
  }catch(e){console.error('VN push invoke failed:',e);}
 }
-$('enablePushBtn')?.addEventListener('click',enableVNPush);
 const $=id=>document.getElementById(id);
+$('enablePushBtn')?.addEventListener('click',enableVNPush);
 let user=null,profile=null,active=null,chatRows=[],realtime=null,authMode='signin',loading=false,onlineChannel=null,onlineUsers=new Set();
 function toast(s){$('toast').textContent=s;$('toast').style.display='block';clearTimeout(window.__toastTimer);window.__toastTimer=setTimeout(()=>$('toast').style.display='none',3000)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
