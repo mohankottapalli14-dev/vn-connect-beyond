@@ -382,6 +382,39 @@ async function handleVNQr(raw){
    if(!mine.length){openStatusComposer();return;}
    await openStatusItem(mine[0].id);
  };
+ async function renderChatStoryRail(items,pmap){
+   const rail=el('chatStoryRail');
+   if(!rail)return;
+   const grouped=new Map();
+   for(const st of items){
+     if(!grouped.has(st.user_id))grouped.set(st.user_id,[]);
+     grouped.get(st.user_id).push(st);
+   }
+   const groups=[...grouped.entries()].sort((a,b)=>a[0]===user.id?-1:b[0]===user.id?1:0);
+   const own=grouped.get(user.id)||[];
+   let markup=`<button class="story-item" id="chatOwnStory" type="button"><div class="story-avatar"><div>＋</div></div><span class="story-name">My status</span></button>`;
+   for(const [uid,updates] of groups){
+     if(uid===user.id)continue;
+     const person=pmap.get(uid),latest=updates[0];
+     let thumbnail='';
+     if(latest.status_type==='image'&&latest.media_url){
+       const {data}=await db.storage.from(BUCKET).createSignedUrl(latest.media_url,900);
+       if(data?.signedUrl)thumbnail=`<img src="${data.signedUrl}" alt="">`;
+     }
+     const {data:views}=await db.from('status_views').select('status_id').in('status_id',updates.map(x=>x.id)).eq('viewer_id',user.id);
+     const seen=(views||[]).length===updates.length;
+     const displayName=statusName(person);
+     markup+=`<button class="story-item" type="button" data-story-user="${statusEscape(uid)}"><div class="story-avatar ${seen?'seen':''}"><div>${thumbnail||statusEscape((displayName[0]||'V').toUpperCase())}</div></div><span class="story-name">${statusEscape(displayName)}</span></button>`;
+   }
+   if(!groups.length)markup+='<span class="story-loading">No recent updates yet.</span>';
+   rail.innerHTML=markup;
+   const ownButton=el('chatOwnStory');
+   if(ownButton)ownButton.onclick=()=>own.length?openStatusItem(own[0].id):openStatusComposer();
+   rail.querySelectorAll('[data-story-user]').forEach(button=>{
+     button.onclick=()=>{const updates=grouped.get(button.dataset.storyUser)||[];if(updates.length)openStatusItem(updates[0].id);};
+   });
+ }
+
  window.loadStatuses=async()=>{
    if(!user)return;
    const list=el('statusList');if(!list)return;
