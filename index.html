@@ -25,7 +25,7 @@ main{padding:16px}.view{display:none}.view.active{display:block}.head{display:fl
 .scan{text-align:center;padding:18px}.frame{width:min(260px,70vw);height:min(260px,70vw);margin:16px auto;border:2px solid var(--cyan);border-radius:25px;display:grid;place-items:center;background:#101e32}.frame span{font-size:60px;color:var(--cyan)}
 .toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:#1a2c43;color:white;padding:11px 15px;border:1px solid var(--line);border-radius:12px;z-index:60;display:none;max-width:92%;font-size:13px}
 .file-chip{display:inline-block;background:#0b1422;border:1px solid #ffffff30;border-radius:9px;padding:7px 9px;margin-top:5px;font-size:12px}.online{color:var(--good)}.offline{color:var(--muted)}
-.status-ring{width:52px;height:52px;border-radius:50%;padding:3px;background:linear-gradient(135deg,var(--blue),var(--cyan));flex:none}.status-ring.seen{background:#526078}.status-ring>div{width:100%;height:100%;border-radius:50%;background:#142238;border:2px solid #0c1727;display:grid;place-items:center;overflow:hidden;font-weight:800}.status-ring img{width:100%;height:100%;object-fit:cover}.status-viewer-media{width:100%;max-height:62dvh;object-fit:contain;border-radius:12px;background:#050a12}.status-progress{height:3px;background:#ffffff35;border-radius:5px;overflow:hidden;margin:0 0 14px}.status-progress>i{display:block;height:100%;background:var(--cyan);width:100%}.status-text-card{min-height:190px;display:grid;place-items:center;text-align:center;padding:24px;border-radius:14px;background:linear-gradient(135deg,#124a91,#15243b);font-size:22px;white-space:pre-wrap;overflow-wrap:anywhere}.status-meta{font-size:11px;color:var(--muted);margin-top:8px}
+.vn-qr{background:#fff;padding:14px;border-radius:14px;width:max-content;margin:16px auto}.vn-qr canvas,.vn-qr img{display:block;margin:auto;max-width:100%}.status-ring{width:52px;height:52px;border-radius:50%;padding:3px;background:linear-gradient(135deg,var(--blue),var(--cyan));flex:none}.status-ring.seen{background:#526078}.status-ring>div{width:100%;height:100%;border-radius:50%;background:#142238;border:2px solid #0c1727;display:grid;place-items:center;overflow:hidden;font-weight:800}.status-ring img{width:100%;height:100%;object-fit:cover}.status-viewer-media{width:100%;max-height:62dvh;object-fit:contain;border-radius:12px;background:#050a12}.status-progress{height:3px;background:#ffffff35;border-radius:5px;overflow:hidden;margin:0 0 14px}.status-progress>i{display:block;height:100%;background:var(--cyan);width:100%}.status-text-card{min-height:190px;display:grid;place-items:center;text-align:center;padding:24px;border-radius:14px;background:linear-gradient(135deg,#124a91,#15243b);font-size:22px;white-space:pre-wrap;overflow-wrap:anywhere}.status-meta{font-size:11px;color:var(--muted);margin-top:8px}
 @media(min-width:600px){.chat-screen{left:50%;transform:translateX(-50%);border-left:1px solid var(--line);border-right:1px solid var(--line)}}
 </style>
 </head>
@@ -50,7 +50,7 @@ main{padding:16px}.view{display:none}.view.active{display:block}.head{display:fl
  <div class="card status-create" id="myStatusCard" style="cursor:pointer" onclick="openMyStatuses()"><div class="ring" id="myStatusAvatar">＋</div><div style="flex:1"><b>My status</b><div class="sub" id="myStatusHint">Tap Add to share a status</div></div><button class="secondary" onclick="event.stopPropagation();openStatusComposer()">＋</button></div>
  <div class="sub" style="margin:18px 3px 9px">RECENT UPDATES</div><div class="card" id="statusList"><div class="empty">Loading statuses…</div></div>
 </section>
-<section class="view" id="scannerView"><div class="head"><div><h2>Scanner</h2><div class="sub">Scan a VN profile QR code</div></div></div><div class="card scan"><div class="frame"><span>▦</span></div><b>Scan to connect</b><p class="sub">QR scanner is a later development stage.</p><button class="primary" id="startScan">Open camera scanner</button><video id="video" playsinline style="display:none;width:100%;margin-top:12px;border-radius:14px"></video><div id="scanResult" class="sub"></div></div></section>
+<section class="view" id="scannerView"><div class="head"><div><h2>Scanner</h2><div class="sub">Scan a VN profile QR code</div></div></div><div class="card scan"><div class="frame"><span>▦</span></div><b>Scan to connect</b><p class="sub">Scan another VN member QR code to view their profile and start a chat.</p><button class="primary" id="startScan">Open camera scanner</button><video id="video" playsinline style="display:none;width:100%;margin-top:12px;border-radius:14px"></video><div id="scanResult" class="sub"></div></div></section>
 </main>
 <nav class="nav" id="mainNav" style="display:none"><button class="active" data-view="chatView"><span>▣</span>Chat</button><button data-view="statusView"><span>◉</span>Status</button><button data-view="scannerView"><span>▦</span>Scanner</button></nav>
 </div>
@@ -62,6 +62,7 @@ main{padding:16px}.view{display:none}.view.active{display:block}.head{display:fl
 <div class="overlay" id="modalOverlay"><div class="modal" id="modal"></div></div>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 'use strict';
 const SUPABASE_URL='https://jgsofgdhdlqzberqpdfh.supabase.co';
@@ -105,7 +106,7 @@ $('attach').onclick=()=>$('file').click();
 $('file').onchange=async()=>{let f=$('file').files[0];if(!f||!active)return;if(f.size>50*1024*1024){toast('File exceeds the current 50 MB plan limit.');$('file').value='';return}try{let clean=f.name.replace(/[^a-zA-Z0-9._-]/g,'_');let path=active.id+'/'+user.id+'/'+Date.now()+'_'+clean;toast('Uploading '+f.name+'…');let {error:upErr}=await db.storage.from(BUCKET).upload(path,f,{upsert:false,contentType:f.type||'application/octet-stream'});if(upErr)throw upErr;let kind=f.type.startsWith('image/')?'image':f.type.startsWith('video/')?'video':f.type.startsWith('audio/')?'audio':'document';let {error:msgErr}=await db.from('messages').insert({conversation_id:active.id,sender_id:user.id,content:'',message_type:kind,attachment_url:path,attachment_name:f.name,attachment_size:f.size});if(msgErr)throw msgErr;toast('File sent.')}catch(e){toast(e.message||'Upload failed')}finally{$('file').value=''}};
 $('chatOptions').onclick=async()=>{if(!active)return;let choice=prompt('Chat options: type "members" to view members, or "pin" to pin the latest message.');if(choice==='members'){let {data:ms}=await db.from('conversation_members').select('user_id').eq('conversation_id',active.id);let names=[];for(let m of ms||[]){let {data:p}=await db.from('profiles').select('display_name,username').eq('id',m.user_id).maybeSingle();names.push(p?.display_name||p?.username||'VN user')}alert('Members:\\n'+names.join('\\n'))}else if(choice==='pin'){let {data:m}=await db.from('messages').select('id').eq('conversation_id',active.id).order('created_at',{ascending:false}).limit(1).maybeSingle();if(m){let {error}=await db.from('messages').update({is_pinned:true}).eq('id',m.id).eq('sender_id',user.id);toast(error?error.message:'Pin request sent (own latest message only).')}}};
 $('profileBtn').onclick=async()=>{if(!user)return;let action=prompt('Signed in as '+(profile?.display_name||user.email)+'\\nType "profile" to edit display name, or "logout" to sign out.');if(action==='logout'){await db.auth.signOut();user=null;showAuth();setAuthMode('signin')}else if(action==='profile'){let display=prompt('Display name',profile?.display_name||'');if(display?.trim()){let {error}=await db.from('profiles').update({display_name:display.trim()}).eq('id',user.id);if(error)toast(error.message);else{profile.display_name=display.trim();toast('Profile updated')}}}};
-$('startScan').onclick=async()=>{if(!('BarcodeDetector'in window)){toast('QR scanning is not supported in this browser.');return}try{let stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}),v=$('video');v.srcObject=stream;v.style.display='block';await v.play();let detector=new BarcodeDetector({formats:['qr_code']});async function scan(){if(!v.srcObject)return;let codes=await detector.detect(v);if(codes.length){$('scanResult').textContent='QR detected: '+codes[0].rawValue;stream.getTracks().forEach(t=>t.stop());v.srcObject=null;v.style.display='none';return}requestAnimationFrame(scan)}scan()}catch(e){toast('Camera permission denied or unavailable.')}}
+$('startScan').onclick=async()=>{if(!('BarcodeDetector'in window)){toast('QR scanning is not supported in this browser.');return}try{let stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}),v=$('video');v.srcObject=stream;v.style.display='block';await v.play();let detector=new BarcodeDetector({formats:['qr_code']});let scanning=true;async function scan(){if(!scanning||!v.srcObject)return;try{let codes=await detector.detect(v);if(codes.length){scanning=false;stream.getTracks().forEach(t=>t.stop());v.srcObject=null;v.style.display='none';await handleVNQr(codes[0].rawValue);return}}catch(e){}requestAnimationFrame(scan)}scan()}catch(e){toast('Camera permission denied or unavailable.')}}
 db.auth.onAuthStateChange((_event,session)=>{if(session?.user&&!user){boot().catch(e=>toast(e.message))}});
 (async()=>{try{await boot()}catch(e){toast('VN connection error: '+(e.message||'Check Supabase settings'))}})();
 </script>
@@ -287,6 +288,33 @@ db.auth.onAuthStateChange((_event,session)=>{if(session?.user&&!user){boot().cat
  };
  // Ensure own inserts are not double-rendered: realtime listener renders all inserts.
 })();
+</script>
+
+<script>
+/* VN PROFILE QR CONNECT */
+function showMyProfileQR(){
+ if(!user)return toast('Sign in first.');
+ showModal(`<h3>My VN QR Code</h3><div class="muted" style="text-align:center">Let another VN member scan this code to find your profile.</div><div class="vn-qr" id="myQr"></div><div style="text-align:center"><b>${esc(profile?.display_name||'VN User')}</b><div class="sub">@${esc(profile?.username||'')}</div><div class="muted" style="margin-top:8px">VN member ID: ${esc(user.id.slice(0,8))}…</div></div><div class="modal-actions"><button class="secondary" onclick="closeModal()">Close</button></div>`);
+ const target=$('myQr');
+ if(window.QRCode){new QRCode(target,{text:'VNPROFILE:'+user.id,width:220,height:220,colorDark:'#080D18',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});}
+ else target.textContent='QR generator could not load. Check internet connection.';
+}
+async function handleVNQr(raw){
+ const value=String(raw||'').trim();
+ let id='';
+ if(value.startsWith('VNPROFILE:'))id=value.slice(10).trim();
+ else {try{const u=new URL(value);id=u.searchParams.get('vn_user')||'';}catch(e){}}
+ if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)){ $('scanResult').textContent='Not a valid VN profile QR code.';toast('This QR code is not a VN profile code.');return; }
+ if(id===user.id){toast('This is your own VN QR code.');return;}
+ try{
+  const {data:p,error}=await db.from('profiles').select('id,username,display_name,bio,avatar_url').eq('id',id).maybeSingle();
+  if(error)throw error;
+  if(!p){toast('VN profile not found or not accessible.');return;}
+  $('scanResult').textContent='VN profile found: '+(p.display_name||p.username||'VN User');
+  showModal(`<h3>VN Profile Found</h3><div class="card" style="padding:18px;text-align:center"><div class="avatar" style="width:68px;height:68px;margin:0 auto 10px;font-size:24px">${esc((p.display_name||p.username||'V')[0].toUpperCase())}</div><b>${esc(p.display_name||'VN User')}</b><div class="sub">@${esc(p.username||'')}</div><p class="muted">${esc(p.bio||'')}</p></div><div class="modal-actions"><button class="secondary" onclick="closeModal()">Cancel</button><button class="primary" id="qrStartChat">Start Chat</button></div>`);
+  $('qrStartChat').onclick=()=>startPersonal(p.id);
+ }catch(e){toast(e.message||'Could not open VN profile');}
+}
 </script>
 
 <script>
