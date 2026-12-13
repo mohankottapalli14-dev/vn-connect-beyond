@@ -27,6 +27,29 @@ main{padding:16px}.view{display:none}.view.active{display:block}.head{display:fl
 .file-chip{display:inline-block;background:#0b1422;border:1px solid #ffffff30;border-radius:9px;padding:7px 9px;margin-top:5px;font-size:12px}.online{color:var(--good)}.offline{color:var(--muted)}
 .vn-qr{background:#fff;padding:14px;border-radius:14px;width:max-content;margin:16px auto}.vn-qr canvas,.vn-qr img{display:block;margin:auto;max-width:100%}.online-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#39d6a0;box-shadow:0 0 0 2px #101a2b;margin-right:6px;vertical-align:middle}.online-label{color:#39d6a0;font-size:10px}.status-ring{width:52px;height:52px;border-radius:50%;padding:3px;background:linear-gradient(135deg,var(--blue),var(--cyan));flex:none}.status-ring.seen{background:#526078}.status-ring>div{width:100%;height:100%;border-radius:50%;background:#142238;border:2px solid #0c1727;display:grid;place-items:center;overflow:hidden;font-weight:800}.status-ring img{width:100%;height:100%;object-fit:cover}.status-viewer-media{width:100%;max-height:62dvh;object-fit:contain;border-radius:12px;background:#050a12}.status-progress{height:3px;background:#ffffff35;border-radius:5px;overflow:hidden;margin:0 0 14px}.status-progress>i{display:block;height:100%;background:var(--cyan);width:100%}.translation-settings{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 12px;color:var(--muted);font-size:12px}.translation-select{background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:8px 10px;min-width:120px}.translate-btn{display:inline-block;margin-top:7px;border:1px solid #35d5ff66;background:#10243a;color:var(--cyan);border-radius:9px;padding:5px 9px;font-size:11px}.translation-result{margin-top:7px;padding:8px 10px;border-left:2px solid var(--cyan);border-radius:5px;background:#071522;color:#e4f7ff;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}.translation-error{color:#ffb2bd;font-size:11px;margin-top:6px}.story-rail-wrap{margin:0 0 16px}.story-rail-head{display:flex;align-items:center;justify-content:space-between;margin:0 2px 9px}.story-rail-head b{font-size:14px}.story-add{border:1px solid var(--line);background:var(--panel);color:var(--cyan);border-radius:10px;padding:6px 10px;font-size:12px;font-weight:700}.story-rail{display:flex;gap:13px;overflow-x:auto;padding:3px 2px 9px;scrollbar-width:thin}.story-item{width:66px;flex:none;text-align:center;cursor:pointer;background:none;border:0;color:var(--text);padding:0}.story-avatar{width:58px;height:58px;border-radius:50%;padding:3px;margin:0 auto 5px;background:linear-gradient(135deg,var(--blue),var(--cyan))}.story-avatar.seen{background:#526078}.story-avatar>div{width:100%;height:100%;border-radius:50%;border:2px solid var(--bg);background:#142238;display:grid;place-items:center;overflow:hidden;font-weight:800}.story-avatar img{width:100%;height:100%;object-fit:cover}.story-name{display:block;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.story-loading{color:var(--muted);font-size:11px;padding:14px 4px}.status-text-card{min-height:190px;display:grid;place-items:center;text-align:center;padding:24px;border-radius:14px;background:linear-gradient(135deg,#124a91,#15243b);font-size:22px;white-space:pre-wrap;overflow-wrap:anywhere}.status-meta{font-size:11px;color:var(--muted);margin-top:8px}
 @media(min-width:600px){.chat-screen{left:50%;transform:translateX(-50%);border-left:1px solid var(--line);border-right:1px solid var(--line)}}
+
+/* VN full-screen voice/video call interface */
+.call-shortcuts{display:flex;gap:6px;align-items:center}
+.call-shortcuts button{border:1px solid #315477;background:#10243a;color:#eaf6ff;border-radius:10px;padding:7px 9px;font-size:12px;font-weight:800;white-space:nowrap}
+.call-shortcuts .video{background:linear-gradient(120deg,#1266dc,#159fc9);border-color:#278ce7}
+.call-screen{position:fixed;inset:0;z-index:100;background:#02060d;display:none;flex-direction:column;overflow:hidden}
+.call-screen.show{display:flex}
+.call-stage{position:relative;flex:1;min-height:0;background:#050a12;display:grid;place-items:center}
+.call-remote{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#050a12}
+.call-local{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top));width:min(29vw,130px);height:min(40vw,190px);object-fit:cover;background:#17263b;border:2px solid #eaf6ff;border-radius:16px;z-index:2;box-shadow:0 8px 28px #0009}
+.call-placeholder{color:#dceaff;text-align:center;padding:28px;z-index:1}
+.call-placeholder .call-avatar{width:104px;height:104px;border-radius:50%;margin:0 auto 16px;background:linear-gradient(135deg,#1677ff,#35d5ff);display:grid;place-items:center;font-size:42px;font-weight:900;color:#06101f}
+.call-topline{position:absolute;top:0;left:0;right:0;z-index:3;padding:calc(14px + env(safe-area-inset-top)) 18px 16px;background:linear-gradient(#0009,transparent);pointer-events:none}
+.call-topline strong{display:block;font-size:18px}.call-topline span{font-size:12px;color:#d4e5ff}
+.call-controls{padding:18px 14px calc(22px + env(safe-area-inset-bottom));background:#0b1422;display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}
+.call-control{width:54px;height:54px;border:1px solid #334b68;border-radius:50%;background:#1a2b41;color:#fff;font-size:20px}
+.call-control small{display:block;font-size:9px;margin-top:2px}
+.call-control.end{background:#d93650;border-color:#f35a70}
+.call-control.accept{background:#16a66d;border-color:#35d5a0}
+.call-control:disabled{opacity:.45}
+@media(min-width:700px){.call-screen{max-width:760px;left:50%;transform:translateX(-50%);border-left:1px solid #263954;border-right:1px solid #263954}.call-local{width:150px;height:210px}}
+@media(max-width:390px){.chat-top{gap:6px}.call-shortcuts button{padding:7px 6px;font-size:10px}.chat-top .icon-btn{width:36px;height:38px}}
+
 </style>
 </head>
 <body>
@@ -55,10 +78,35 @@ main{padding:16px}.view{display:none}.view.active{display:block}.head{display:fl
 <nav class="nav" id="mainNav" style="display:none"><button class="active" data-view="chatView"><span>▣</span>Chat</button><button data-view="statusView"><span>◉</span>Status</button><button data-view="scannerView"><span>▦</span>Scanner</button></nav>
 </div>
 <div class="chat-screen" id="chatScreen">
- <div class="chat-top"><button class="icon-btn" id="back">‹</button><div class="avatar" id="activeAvatar">V</div><div class="who"><b id="activeName">Chat</b><small id="chatSub">Connected</small></div><button class="icon-btn" id="chatOptions">⋮</button></div>
+ <div class="chat-top"><button class="icon-btn" id="back">‹</button><div class="avatar" id="activeAvatar">V</div><div class="who"><b id="activeName">Chat</b><small id="chatSub">Connected</small></div><div class="call-shortcuts"><button type="button" id="voiceCallBtn" title="Voice call">☎</button><button type="button" class="video" id="videoCallBtn" title="Video call">▣</button></div><button class="icon-btn" id="chatOptions">⋮</button></div>
  <div class="messages" id="messages"><div class="empty">Your conversation starts here.</div></div><div id="typingLine" class="hint" style="padding:4px 14px;min-height:18px"></div>
  <div class="composer-wrap"><div class="composer"><button class="attach" id="attach" aria-label="Attach file">＋</button><button class="attach" id="voiceRecord" title="Record voice message">🎙</button><button class="attach" id="voiceType" title="Voice to text">🗣</button><input id="message" placeholder="Message..." autocomplete="off"><button class="send" id="send" aria-label="Send">➤</button></div><div class="hint">＋ Photo / Video / Audio / PDF / Documents · Max 50 MB on current Supabase plan</div><input type="file" id="file" hidden multiple accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt"></div>
 </div>
+
+<div class="call-screen" id="vnCallScreen" aria-live="polite">
+  <div class="call-stage">
+    <video id="vnRemoteVideo" class="call-remote" autoplay playsinline></video>
+    <div class="call-placeholder" id="vnCallPlaceholder">
+      <div class="call-avatar" id="vnCallAvatar">V</div>
+      <strong id="vnCallPeerName">VN member</strong>
+      <div id="vnCallStatus" style="margin-top:8px;color:#b9cce6">Calling…</div>
+    </div>
+    <video id="vnLocalVideo" class="call-local" autoplay muted playsinline></video>
+    <div class="call-topline"><strong id="vnCallTopName">VN Call</strong><span id="vnCallTopStatus">Connecting…</span></div>
+  </div>
+  <div class="call-controls" id="vnActiveCallControls">
+    <button class="call-control" id="vnMuteBtn" type="button" title="Mute microphone">🎙<small>Mute</small></button>
+    <button class="call-control" id="vnSpeakerBtn" type="button" title="Speaker">🔊<small>Speaker</small></button>
+    <button class="call-control" id="vnCameraBtn" type="button" title="Turn camera off">📷<small>Camera</small></button>
+    <button class="call-control" id="vnFlipBtn" type="button" title="Switch front/back camera">🔄<small>Flip</small></button>
+    <button class="call-control end" id="vnEndCallBtn" type="button" title="End call">✕<small>End</small></button>
+  </div>
+  <div class="call-controls" id="vnIncomingCallControls" style="display:none">
+    <button class="call-control end" id="vnRejectCallBtn" type="button">✕<small>Reject</small></button>
+    <button class="call-control accept" id="vnAcceptCallBtn" type="button">✓<small>Accept</small></button>
+  </div>
+</div>
+
 <div class="overlay" id="modalOverlay"><div class="modal" id="modal"></div></div>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -667,6 +715,246 @@ async function handleVNQr(raw){
  el('addStatusBtn').onclick=openStatusComposer;
   el('chatAddStory')?.addEventListener('click',openStatusComposer);
  // Function declarations at top-level are global in this classic script.
+})();
+</script>
+
+
+<script>
+/* VN VOICE + VIDEO CALLS (WebRTC with Supabase Realtime broadcast signaling) */
+(()=>{
+ 'use strict';
+ const byId=id=>document.getElementById(id);
+ const rtcConfig={iceServers:[
+   {urls:'stun:stun.l.google.com:19302'},
+   {urls:'stun:stun1.l.google.com:19302'}
+ ]};
+ let inbox=null, peer=null, localStream=null, remoteStream=null;
+ let callState=null, pendingIce=[], facing='user', micEnabled=true, cameraEnabled=true;
+ let incomingOffer=null, signalChannels=new Set();
+
+ const say=msg=>{if(typeof toast==='function')toast(msg);};
+ const callScreen=byId('vnCallScreen');
+ const isVideo=()=>callState?.type==='video';
+ const stopTracks=stream=>{if(stream)stream.getTracks().forEach(t=>t.stop());};
+ function setStatus(text){
+   byId('vnCallStatus').textContent=text;
+   byId('vnCallTopStatus').textContent=text;
+ }
+ function showScreen(name,status){
+   callScreen.classList.add('show');
+   byId('vnCallPeerName').textContent=name||'VN member';
+   byId('vnCallTopName').textContent=name||'VN Call';
+   byId('vnCallAvatar').textContent=(name||'V').slice(0,1).toUpperCase();
+   setStatus(status||'Connecting…');
+   byId('vnCallPlaceholder').style.display='block';
+   byId('vnCameraBtn').style.display=isVideo()?'inline-block':'none';
+   byId('vnFlipBtn').style.display=isVideo()?'inline-block':'none';
+ }
+ function hideScreen(){callScreen.classList.remove('show');}
+ async function getPeerName(id){
+   const {data,error}=await db.from('profiles').select('display_name,username').eq('id',id).maybeSingle();
+   if(error)console.warn('Call profile lookup:',error.message);
+   return data?.display_name||data?.username||'VN member';
+ }
+ async function getChatPeer(){
+   if(!active||active.type!=='personal')throw new Error('Calls are available in personal chats only.');
+   const {data,error}=await db.from('conversation_members').select('user_id').eq('conversation_id',active.id);
+   if(error)throw error;
+   const other=(data||[]).find(x=>x.user_id!==user.id);
+   if(!other)throw new Error('Chat member not found.');
+   return other.user_id;
+ }
+ async function sendSignal(to,payload){
+   const topic='vn-call-user-'+to;
+   const ch=db.channel(topic,{config:{private:true}});
+   signalChannels.add(ch);
+   try{
+     await new Promise((resolve,reject)=>{
+       const timer=setTimeout(()=>reject(new Error('Call signaling timed out. Check Realtime connection.')),10000);
+       ch.subscribe(status=>{
+         if(status==='SUBSCRIBED'){clearTimeout(timer);resolve();}
+         else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){clearTimeout(timer);reject(new Error('Could not connect to call signaling channel.'));}
+       });
+     });
+     const result=await ch.send({type:'broadcast',event:'signal',payload});
+     if(result!=='ok')throw new Error('Could not send call signal.');
+   }finally{
+     signalChannels.delete(ch);
+     db.removeChannel(ch);
+   }
+ }
+ async function initInbox(){
+   if(!user||inbox)return;
+   inbox=db.channel('vn-call-user-'+user.id,{config:{private:true}});
+   inbox.on('broadcast',{event:'signal'},async({payload})=>{
+     if(!payload||payload.to!==user.id||payload.from===user.id)return;
+     try{await handleSignal(payload);}catch(e){console.error('VN call signal:',e);say(e.message||'Call signaling error');}
+   }).subscribe(status=>{
+     if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('VN call inbox:',status);
+   });
+ }
+ async function createPeer(){
+   peer=new RTCPeerConnection(rtcConfig);
+   remoteStream=new MediaStream();
+   byId('vnRemoteVideo').srcObject=remoteStream;
+   peer.ontrack=e=>{
+     const stream=e.streams?.[0];
+     if(stream)stream.getTracks().forEach(track=>{if(!remoteStream.getTracks().some(t=>t.id===track.id))remoteStream.addTrack(track);});
+     byId('vnRemoteVideo').play().catch(()=>{});
+     byId('vnCallPlaceholder').style.display='none';
+     setStatus('Connected');
+   };
+   peer.onicecandidate=e=>{
+     if(e.candidate&&callState?.peerId){
+       sendSignal(callState.peerId,{kind:'ice',callId:callState.id,from:user.id,to:callState.peerId,candidate:e.candidate.toJSON()}).catch(err=>console.warn(err));
+     }
+   };
+   peer.onconnectionstatechange=()=>{
+     if(!peer)return;
+     if(peer.connectionState==='connected')setStatus('Connected');
+     else if(peer.connectionState==='connecting')setStatus('Connecting…');
+     else if(peer.connectionState==='disconnected')setStatus('Reconnecting…');
+     else if(peer.connectionState==='failed')setStatus('Connection failed. A TURN server may be required on this network.');
+   };
+   if(localStream)localStream.getTracks().forEach(track=>peer.addTrack(track,localStream));
+   return peer;
+ }
+ async function acquireMedia(type){
+   if(!navigator.mediaDevices?.getUserMedia)throw new Error('Camera/microphone needs HTTPS and browser permission.');
+   const constraints=type==='video'
+     ?{audio:true,video:{facingMode:{ideal:facing},width:{ideal:1920},height:{ideal:1080}}}
+     :{audio:true,video:false};
+   localStream=await navigator.mediaDevices.getUserMedia(constraints);
+   byId('vnLocalVideo').srcObject=type==='video'?localStream:null;
+   byId('vnLocalVideo').style.display=type==='video'?'block':'none';
+   if(type==='video')byId('vnLocalVideo').play().catch(()=>{});
+   micEnabled=true;cameraEnabled=true;
+ }
+ function resetCall(){
+   if(peer){peer.ontrack=null;peer.onicecandidate=null;peer.onconnectionstatechange=null;peer.close();peer=null;}
+   stopTracks(localStream);localStream=null;remoteStream=null;
+   byId('vnLocalVideo').srcObject=null;byId('vnRemoteVideo').srcObject=null;
+   byId('vnLocalVideo').style.display='none';
+   pendingIce=[];incomingOffer=null;callState=null;
+   byId('vnIncomingCallControls').style.display='none';
+   byId('vnActiveCallControls').style.display='flex';
+   hideScreen();
+ }
+ async function endCall(notifyPeer=true,reason='ended'){
+   const old=callState;
+   if(notifyPeer&&old?.peerId){
+     sendSignal(old.peerId,{kind:reason,callId:old.id,from:user.id,to:old.peerId}).catch(()=>{});
+   }
+   resetCall();
+ }
+ async function startCall(type){
+   if(!user)return say('Sign in first.');
+   if(callState)return say('A call is already active.');
+   try{
+     const peerId=await getChatPeer();
+     const peerName=await getPeerName(peerId);
+     callState={id:crypto.randomUUID(),type,peerId,peerName,conversationId:active.id,initiator:true};
+     showScreen(peerName,type==='video'?'Opening camera…':'Opening microphone…');
+     await acquireMedia(type);
+     await createPeer();
+     const offer=await peer.createOffer();
+     await peer.setLocalDescription(offer);
+     setStatus('Calling… waiting for answer');
+     await sendSignal(peerId,{kind:'offer',callId:callState.id,from:user.id,to:peerId,type,conversationId:active.id,offer:peer.localDescription});
+   }catch(e){console.error('VN start call:',e);say(e.message||'Could not start call.');resetCall();}
+ }
+ async function handleSignal(msg){
+   if(msg.kind==='offer'){
+     if(callState){await sendSignal(msg.from,{kind:'busy',callId:msg.callId,from:user.id,to:msg.from});return;}
+     const name=await getPeerName(msg.from);
+     incomingOffer=msg;
+     callState={id:msg.callId,type:msg.type,peerId:msg.from,peerName:name,conversationId:msg.conversationId,initiator:false};
+     showScreen(name,msg.type==='video'?'Incoming video call':'Incoming voice call');
+     byId('vnActiveCallControls').style.display='none';
+     byId('vnIncomingCallControls').style.display='flex';
+     byId('vnLocalVideo').style.display='none';
+     return;
+   }
+   if(!callState||msg.callId!==callState.id||msg.from!==callState.peerId)return;
+   if(msg.kind==='answer'){
+     if(!peer||peer.signalingState!=='have-local-offer')return;
+     await peer.setRemoteDescription(msg.answer);
+     for(const c of pendingIce.splice(0))await peer.addIceCandidate(c);
+     setStatus('Connecting…');
+   }else if(msg.kind==='ice'){
+     if(peer?.remoteDescription)await peer.addIceCandidate(msg.candidate);
+     else pendingIce.push(msg.candidate);
+   }else if(msg.kind==='reject'){say('Call was declined.');resetCall();}
+   else if(msg.kind==='busy'){say('The other user is busy.');resetCall();}
+   else if(msg.kind==='ended'){say('Call ended by the other user.');resetCall();}
+ }
+ async function acceptCall(){
+   if(!incomingOffer||!callState)return;
+   try{
+     byId('vnIncomingCallControls').style.display='none';
+     byId('vnActiveCallControls').style.display='flex';
+     setStatus('Connecting…');
+     await acquireMedia(callState.type);
+     await createPeer();
+     await peer.setRemoteDescription(incomingOffer.offer);
+     for(const c of pendingIce.splice(0))await peer.addIceCandidate(c);
+     const answer=await peer.createAnswer();
+     await peer.setLocalDescription(answer);
+     await sendSignal(callState.peerId,{kind:'answer',callId:callState.id,from:user.id,to:callState.peerId,answer:peer.localDescription});
+     incomingOffer=null;
+   }catch(e){console.error('VN accept call:',e);say(e.message||'Could not accept call.');await endCall(true,'reject');}
+ }
+ async function rejectCall(){await endCall(true,'reject');}
+ async function toggleMic(){
+   if(!localStream)return;
+   micEnabled=!micEnabled;localStream.getAudioTracks().forEach(t=>t.enabled=micEnabled);
+   byId('vnMuteBtn').innerHTML=(micEnabled?'🎙':'🔇')+'<small>'+(micEnabled?'Mute':'Unmute')+'</small>';
+ }
+ async function toggleCamera(){
+   if(!localStream||!isVideo())return;
+   cameraEnabled=!cameraEnabled;localStream.getVideoTracks().forEach(t=>t.enabled=cameraEnabled);
+   byId('vnCameraBtn').innerHTML=(cameraEnabled?'📷':'🚫')+'<small>'+(cameraEnabled?'Camera':'Cam off')+'</small>';
+ }
+ async function flipCamera(){
+   if(!localStream||!isVideo())return;
+   const oldTrack=localStream.getVideoTracks()[0];
+   if(!oldTrack)return;
+   facing=facing==='user'?'environment':'user';
+   try{
+     const fresh=await navigator.mediaDevices.getUserMedia({video:{facingMode:{exact:facing}},audio:false});
+     const newTrack=fresh.getVideoTracks()[0];
+     const sender=peer?.getSenders().find(s=>s.track?.kind==='video');
+     if(sender)await sender.replaceTrack(newTrack);
+     localStream.removeTrack(oldTrack);oldTrack.stop();localStream.addTrack(newTrack);
+     byId('vnLocalVideo').srcObject=localStream;
+     byId('vnLocalVideo').play().catch(()=>{});
+   }catch(e){
+     facing=facing==='user'?'environment':'user';
+     say('Could not switch camera: '+(e.message||'camera unavailable'));
+   }
+ }
+ byId('voiceCallBtn').addEventListener('click',()=>startCall('voice'));
+ byId('videoCallBtn').addEventListener('click',()=>startCall('video'));
+ byId('vnEndCallBtn').addEventListener('click',()=>endCall(true,'ended'));
+ byId('vnAcceptCallBtn').addEventListener('click',acceptCall);
+ byId('vnRejectCallBtn').addEventListener('click',rejectCall);
+ byId('vnMuteBtn').addEventListener('click',toggleMic);
+ byId('vnCameraBtn').addEventListener('click',toggleCamera);
+ byId('vnFlipBtn').addEventListener('click',flipCamera);
+ byId('vnSpeakerBtn').addEventListener('click',()=>{
+   const video=byId('vnRemoteVideo');video.muted=!video.muted;
+   byId('vnSpeakerBtn').innerHTML=(video.muted?'🔈':'🔊')+'<small>'+(video.muted?'Muted':'Speaker')+'</small>';
+ });
+ const originalBoot=window.boot;
+ if(typeof originalBoot==='function'){
+   window.boot=async function(){const result=await originalBoot.apply(this,arguments);await initInbox();return result;};
+ }
+ db.auth.getUser().then(({data})=>{if(data?.user){if(typeof user!=='undefined'&&!user)user=data.user;initInbox();}}).catch(()=>{});
+ db.auth.onAuthStateChange((_event,session)=>{
+   if(session?.user){if(typeof user!=='undefined')user=session.user;initInbox();}
+   else{if(inbox){db.removeChannel(inbox);inbox=null;}if(callState)resetCall();}
+ });
+ window.vnEndCall=()=>endCall(true,'ended');
 })();
 </script>
 
