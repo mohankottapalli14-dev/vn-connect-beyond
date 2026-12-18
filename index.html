@@ -1,0 +1,126 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>V NAVA</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #050914;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    padding: 22px;
+    background: linear-gradient(135deg, #06152e, #087bff);
+    box-shadow: 0 4px 20px #007bff55;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 28px;
+}
+
+header p {
+    margin: 6px 0 0;
+    font-size: 11px;
+    letter-spacing: 2px;
+}
+
+.tabs {
+    display: flex;
+    justify-content: space-around;
+    padding: 15px 5px;
+    background: #0b1425;
+}
+
+.tabs button {
+    background: transparent;
+    color: #8dbdff;
+    border: none;
+    font-size: 15px;
+}
+
+.content {
+    padding: 20px;
+}
+
+.welcome {
+    margin-top: 30px;
+    padding: 22px;
+    border-radius: 18px;
+    background: linear-gradient(145deg, #10264a, #07101f);
+    border: 1px solid #1683ff;
+}
+
+.welcome h2 {
+    color: #4ba3ff;
+}
+
+.nav {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    display: flex;
+    justify-content: space-around;
+    padding: 16px;
+    background: #0b1425;
+}
+
+.nav button {
+    color: #4ba3ff;
+    background: none;
+    border: none;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>V NAVA</h1>
+    <p>MESSAGES THAT MOVE WITH YOU</p>
+</header>
+
+<div class="tabs">
+    <button onclick="showPage('Chat')">Chat</button>
+    <button onclick="showPage('Status')">Status</button>
+    <button onclick="showPage('Calls')">Calls</button>
+    <button onclick="showPage('Camera')">Camera</button>
+    <button onclick="showPage('Contacts')">Contacts</button>
+</div>
+
+<div class="content" id="content">
+    <div class="welcome">
+        <h2>Welcome to V NAVA</h2>
+        <p>Your messaging app is starting.</p>
+        <p>Chat, Status, Calls, Camera and Contacts.</p>
+    </div>
+</div>
+
+<div class="nav">
+    <button onclick="showPage('Chat')">Chat</button>
+    <button onclick="showPage('Status')">Status</button>
+    <button onclick="showPage('Calls')">Calls</button>
+</div>
+
+<script>
+function showPage(page) {
+    document.getElementById("content").innerHTML =
+        '<div class="welcome">' +
+        '<h2>' + page + '</h2>' +
+        '<p>V NAVA ' + page + ' screen</p>' +
+        '</div>';
+}
+</script>
+
+</body>
+</html>
