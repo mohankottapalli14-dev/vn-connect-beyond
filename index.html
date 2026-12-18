@@ -8,9 +8,19 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
-<script src="auth.js"></script>
 
 <style>
+:root {
+    --bg: #050811;
+    --surface: #101827;
+    --surface2: #0b1321;
+    --blue: #00a8ff;
+    --cyan: #42d9ff;
+    --text: #ffffff;
+    --muted: #a9b7cc;
+    --border: #164a76;
+}
+
 * {
     box-sizing: border-box;
     margin: 0;
@@ -18,136 +28,279 @@
 }
 
 body {
-    background: #050811;
-    color: #ffffff;
+    background: var(--bg);
+    color: var(--text);
     font-family: Arial, sans-serif;
+}
+
+button, input {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
 }
 
 .app {
     min-height: 100vh;
-    padding-bottom: 78px;
+    padding-bottom: 70px;
 }
 
 .header {
-    padding: 22px 18px;
+    padding: 18px;
     background: linear-gradient(135deg, #101827, #06101e);
     border-bottom: 1px solid #123c60;
 }
 
 .brand {
+    color: var(--blue);
     font-size: 27px;
     font-weight: 900;
     letter-spacing: 3px;
-    color: #00a8ff;
     text-shadow: 0 0 14px #0077ff;
 }
 
 .tagline {
+    color: var(--muted);
     font-size: 10px;
     letter-spacing: 2px;
-    color: #a9b7cc;
     margin-top: 5px;
 }
 
-.header-actions {
+.header-right {
     float: right;
-    color: #42d9ff;
+    color: var(--cyan);
+    cursor: pointer;
     font-size: 22px;
 }
 
+.page {
+    display: none;
+}
+
+.page.active {
+    display: block;
+}
+
 .section-title {
-    padding: 22px 18px 10px;
+    padding: 20px 18px 8px;
     font-size: 22px;
     font-weight: bold;
 }
 
 .subtitle {
     padding: 0 18px;
-    font-size: 13px;
     color: #879bb5;
-}
-
-.search {
-    margin: 18px;
-    padding: 13px;
-    background: #101827;
-    border: 1px solid #153755;
-    border-radius: 14px;
-    color: #8ea4bd;
-}
-
-.welcome {
-    margin: 20px 18px;
-    padding: 28px 18px;
-    text-align: center;
-    background: linear-gradient(145deg, #101d31, #080d18);
-    border: 1px solid #164a76;
-    border-radius: 20px;
-    box-shadow: 0 0 18px #001d38;
-}
-
-.logo-circle {
-    width: 76px;
-    height: 76px;
-    margin: auto;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 27px;
-    font-weight: 900;
-    color: white;
-    background: linear-gradient(145deg, #00a8ff, #003c88);
-    box-shadow: 0 0 25px #0077ff66;
-}
-
-.welcome h2 {
-    margin-top: 18px;
-    color: #42d9ff;
-}
-
-.welcome p {
-    margin-top: 10px;
     font-size: 13px;
-    line-height: 1.6;
-    color: #a9b7cc;
 }
 
-.primary-button {
-    margin-top: 20px;
-    padding: 13px 24px;
-    border: none;
+.card {
+    margin: 18px;
+    padding: 20px;
+    background: linear-gradient(145deg, #101d31, #080d18);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: 0 0 15px #001d38;
+}
+
+.card h2 {
+    color: var(--cyan);
+    margin-bottom: 12px;
+}
+
+.input {
+    width: 100%;
+    padding: 13px;
+    margin: 8px 0;
+    color: white;
+    background: #050811;
+    border: 1px solid #25425f;
+    border-radius: 10px;
+    outline: none;
+}
+
+.input:focus {
+    border-color: var(--blue);
+}
+
+.primary {
+    width: 100%;
+    padding: 13px;
+    margin-top: 10px;
+    border: 0;
     border-radius: 12px;
     background: linear-gradient(135deg, #00a8ff, #0055cc);
     color: white;
     font-weight: bold;
+}
+
+.secondary {
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--cyan);
+}
+
+.message {
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--cyan);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.switch {
+    margin-top: 15px;
+    text-align: center;
+    color: var(--cyan);
+    font-size: 13px;
     cursor: pointer;
 }
 
-.feature {
-    margin: 12px 18px;
-    padding: 16px;
-    border: 1px solid #172c45;
-    border-radius: 14px;
-    background: #0b1321;
+.search {
+    margin: 14px 18px;
+}
+
+.list {
+    padding: 0 10px;
+}
+
+.list-item {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 12px;
+    padding: 14px 10px;
+    margin: 6px 0;
+    background: var(--surface2);
+    border: 1px solid #172c45;
+    border-radius: 13px;
+    cursor: pointer;
 }
 
-.feature-icon {
-    font-size: 25px;
-    color: #42d9ff;
-}
-
-.feature-text {
+.avatar {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #00a8ff, #003c88);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
     font-weight: bold;
 }
 
-.feature-desc {
-    margin-top: 5px;
-    font-size: 12px;
+.item-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.item-name {
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+.item-sub {
     color: #8ea4bd;
+    font-size: 12px;
+    margin-top: 5px;
+    overflow-wrap: anywhere;
+}
+
+.empty {
+    padding: 25px 18px;
+    text-align: center;
+    color: #8ea4bd;
+    line-height: 1.6;
+}
+
+.chat-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+}
+
+.chat-header-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.chat-header-name {
+    font-weight: bold;
+    color: var(--cyan);
+}
+
+.chat-header-sub {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 4px;
+}
+
+.chat-messages {
+    padding: 14px;
+    min-height: 45vh;
+    max-height: 58vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.bubble {
+    max-width: 82%;
+    padding: 11px 13px;
+    border-radius: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.bubble.mine {
+    align-self: flex-end;
+    background: linear-gradient(135deg, #0055aa, #0077cc);
+    border: 1px solid #168bdf;
+    border-bottom-right-radius: 4px;
+}
+
+.bubble.theirs {
+    align-self: flex-start;
+    background: #101827;
+    border: 1px solid #253b56;
+    border-bottom-left-radius: 4px;
+}
+
+.bubble-meta {
+    margin-top: 5px;
+    font-size: 10px;
+    color: #c4d5e9;
+    text-align: right;
+}
+
+.composer {
+    display: flex;
+    gap: 8px;
+    padding: 12px;
+    background: #080e19;
+    border-top: 1px solid var(--border);
+}
+
+.composer input {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+}
+
+.send-button {
+    width: 54px;
+    border: 0;
+    border-radius: 12px;
+    color: white;
+    background: var(--blue);
+    font-size: 20px;
 }
 
 .bottom-nav {
@@ -157,7 +310,7 @@ body {
     width: 100%;
     display: flex;
     justify-content: space-around;
-    padding: 10px 3px 12px;
+    padding: 10px 3px;
     background: #080e19;
     border-top: 1px solid #16416a;
 }
@@ -172,78 +325,17 @@ body {
 
 .nav-icon {
     display: block;
-    font-size: 22px;
-    margin-bottom: 5px;
+    font-size: 21px;
+    margin-bottom: 4px;
 }
 
 .nav-item.active {
-    color: #00a8ff;
+    color: var(--blue);
     text-shadow: 0 0 10px #0077ff;
 }
 
-.page {
-    display: none;
-}
-
-.page.active {
-    display: block;
-}
-
-.auth-card {
-    margin: 18px;
-    padding: 20px;
-    border-radius: 18px;
-    background: #101827;
-    border: 1px solid #164a76;
-}
-
-.auth-card h2 {
-    color: #42d9ff;
-    margin-bottom: 16px;
-}
-
-.auth-input {
-    width: 100%;
-    padding: 13px;
-    margin: 8px 0;
-    border-radius: 10px;
-    border: 1px solid #25425f;
-    background: #050811;
-    color: white;
-    outline: none;
-}
-
-.auth-input:focus {
-    border-color: #00a8ff;
-}
-
-.auth-message {
-    margin-top: 12px;
-    color: #42d9ff;
-    font-size: 13px;
-    line-height: 1.5;
-}
-
-.auth-switch {
-    margin-top: 16px;
-    color: #42d9ff;
-    font-size: 13px;
-    text-align: center;
-    cursor: pointer;
-}
-
-.user-info {
-    display: none;
-    margin: 18px;
-    padding: 18px;
-    border: 1px solid #164a76;
-    border-radius: 16px;
-    background: #101827;
-}
-
-.user-info h3 {
-    color: #42d9ff;
-    margin-bottom: 10px;
+.hidden {
+    display: none !important;
 }
 </style>
 </head>
@@ -252,137 +344,153 @@ body {
 <div class="app">
 
 <header class="header">
-    <span class="header-actions" onclick="openAuth()">👤</span>
+    <span class="header-right" onclick="openAccount()">👤</span>
     <div class="brand">V NAVA</div>
     <div class="tagline">MESSAGES THAT MOVE WITH YOU</div>
 </header>
 
-<div id="chat" class="page active">
+<!-- CHAT LIST -->
+<section id="chatPage" class="page active">
     <div class="section-title">Messages</div>
-    <div class="subtitle">Connect with your people</div>
+    <div class="subtitle">Your conversations</div>
 
-    <div class="search">⌕ &nbsp; Search chats</div>
+    <input class="input search"
+           id="chatSearch"
+           placeholder="Search conversations..."
+           oninput="filterChats()">
 
-    <div id="welcomeBox" class="welcome">
-        <div class="logo-circle">VN</div>
-        <h2>Welcome to V NAVA</h2>
-        <p>Your conversations, your connections.<br>
-        Messages that move with you.</p>
-
-        <button class="primary-button" onclick="openAuth()">
-            Login / Create Account
-        </button>
+    <div id="conversationList" class="list">
+        <div class="empty">Login to view your conversations.</div>
     </div>
 
-    <div id="userInfo" class="user-info">
-        <h3>V NAVA Account</h3>
-        <p id="userEmail"></p>
-        <button class="primary-button" onclick="logoutUser()">Logout</button>
-    </div>
+    <div class="section-title">People</div>
+    <div class="subtitle">Start a conversation</div>
 
-    <div class="feature">
-        <div class="feature-icon">🔒</div>
-        <div>
-            <div class="feature-text">Private Conversations</div>
-            <div class="feature-desc">Your messaging space</div>
+    <input class="input search"
+           id="peopleSearch"
+           placeholder="Search people..."
+           oninput="filterPeople()">
+
+    <div id="peopleList" class="list">
+        <div class="empty">Login to view people.</div>
+    </div>
+</section>
+
+<!-- CHAT ROOM -->
+<section id="roomPage" class="page">
+    <div class="chat-header">
+        <button class="secondary" onclick="backToChats()">‹</button>
+        <div class="avatar" id="roomAvatar">VN</div>
+        <div class="chat-header-info">
+            <div class="chat-header-name" id="roomName">Conversation</div>
+            <div class="chat-header-sub">V NAVA messages</div>
         </div>
     </div>
 
-    <div class="feature">
-        <div class="feature-icon">⚡</div>
-        <div>
-            <div class="feature-text">V NAVA Experience</div>
-            <div class="feature-desc">Built for connected communication</div>
-        </div>
+    <div id="chatMessages" class="chat-messages">
+        <div class="empty">Messages will appear here.</div>
     </div>
-</div>
 
-<div id="auth" class="page">
+    <div class="composer">
+        <input class="input"
+               id="messageInput"
+               placeholder="Type a message..."
+               maxlength="4000"
+               onkeydown="if(event.key==='Enter'){sendMessage();}">
+        <button class="send-button" onclick="sendMessage()">➤</button>
+    </div>
+</section>
+
+<!-- AUTH PAGE -->
+<section id="authPage" class="page">
     <div class="section-title">Account</div>
     <div class="subtitle">Login or create your V NAVA account</div>
 
-    <div class="auth-card">
+    <div class="card">
         <h2 id="authTitle">Create Account</h2>
 
-        <input id="username" class="auth-input"
-               type="text" placeholder="Username">
+        <input class="input"
+               id="username"
+               placeholder="Username">
 
-        <input id="email" class="auth-input"
-               type="email" placeholder="Email address">
+        <input class="input"
+               id="email"
+               type="email"
+               placeholder="Email address">
 
-        <input id="password" class="auth-input"
-               type="password" placeholder="Password">
+        <input class="input"
+               id="password"
+               type="password"
+               placeholder="Password">
 
-        <button id="authButton" class="primary-button"
-                onclick="submitAuth()">
+        <button class="primary" id="authButton" onclick="submitAuth()">
             Create Account
         </button>
 
-        <div id="authMessage" class="auth-message"></div>
+        <div id="authMessage" class="message"></div>
 
-        <div class="auth-switch" onclick="toggleAuthMode()">
+        <div class="switch" onclick="toggleAuthMode()">
             Already have an account? Login
         </div>
     </div>
-</div>
 
-<div id="status" class="page">
+    <div id="accountCard" class="card hidden">
+        <h2>My Account</h2>
+        <div id="accountEmail" class="item-sub"></div>
+        <button class="primary" onclick="logoutUser()">Logout</button>
+    </div>
+</section>
+
+<!-- STATUS -->
+<section id="statusPage" class="page">
     <div class="section-title">Status</div>
-    <div class="subtitle">Share moments with your contacts</div>
-
-    <div class="welcome">
-        <div class="logo-circle">＋</div>
+    <div class="card">
         <h2>My Status</h2>
-        <p>Status sharing will be connected in a future step.</p>
+        <p class="item-sub">Status publishing will be added in a later step.</p>
     </div>
-</div>
+</section>
 
-<div id="calls" class="page">
+<!-- CALLS -->
+<section id="callsPage" class="page">
     <div class="section-title">Calls</div>
-    <div class="subtitle">Voice and video calls</div>
-
-    <div class="welcome">
-        <div class="logo-circle">☎</div>
-        <h2>Your Calls</h2>
-        <p>Calling service will be connected in a future step.</p>
+    <div class="card">
+        <h2>Voice & Video Calls</h2>
+        <p class="item-sub">Calling service will be added in a later step.</p>
     </div>
-</div>
+</section>
 
-<div id="camera" class="page">
+<!-- CAMERA -->
+<section id="cameraPage" class="page">
     <div class="section-title">Camera</div>
-
-    <div class="welcome">
-        <div class="logo-circle">📷</div>
+    <div class="card">
         <h2>Capture Moments</h2>
-        <p>Camera functionality will be connected in a future step.</p>
+        <p class="item-sub">Camera integration will be added in a later step.</p>
     </div>
-</div>
+</section>
 
-<div id="contacts" class="page">
+<!-- CONTACTS -->
+<section id="contactsPage" class="page">
     <div class="section-title">Contacts</div>
-    <div class="subtitle">People you can connect with</div>
-
-    <div class="welcome">
-        <div class="logo-circle">♙</div>
-        <h2>Your Contacts</h2>
-        <p>Contact access will be connected in a future step.</p>
+    <div class="card">
+        <h2>Contacts</h2>
+        <p class="item-sub">Device contacts integration will be added later.</p>
     </div>
-</div>
+</section>
 
 <nav class="bottom-nav">
-    <div class="nav-item active" onclick="openPage('chat', this)">
+    <div class="nav-item active" onclick="navigate('chatPage',this)">
         <span class="nav-icon">▣</span>Chat
     </div>
-    <div class="nav-item" onclick="openPage('status', this)">
+    <div class="nav-item" onclick="navigate('statusPage',this)">
         <span class="nav-icon">◉</span>Status
     </div>
-    <div class="nav-item" onclick="openPage('calls', this)">
+    <div class="nav-item" onclick="navigate('callsPage',this)">
         <span class="nav-icon">☎</span>Calls
     </div>
-    <div class="nav-item" onclick="openPage('camera', this)">
+    <div class="nav-item" onclick="navigate('cameraPage',this)">
         <span class="nav-icon">▧</span>Camera
     </div>
-    <div class="nav-item" onclick="openPage('contacts', this)">
+    <div class="nav-item" onclick="navigate('contactsPage',this)">
         <span class="nav-icon">♙</span>Contacts
     </div>
 </nav>
@@ -390,69 +498,124 @@ body {
 </div>
 
 <script>
-let isLoginMode = false;
+const vnavaClient = window.supabase.createClient(
+    VNAVA_SUPABASE_URL,
+    VNAVA_SUPABASE_KEY
+);
 
-function openPage(pageId, navItem) {
-    document.querySelectorAll('.page').forEach(page => {
-        page.classList.remove('active');
+let currentUser = null;
+let currentConversation = null;
+let currentPartner = null;
+let authLoginMode = false;
+let messageSubscription = null;
+let conversationSubscription = null;
+let peopleCache = [];
+let conversationCache = [];
+
+/* NAVIGATION */
+
+function navigate(pageId, navItem) {
+    document.querySelectorAll(".page").forEach(page => {
+        page.classList.remove("active");
     });
 
-    document.getElementById(pageId).classList.add('active');
+    document.getElementById(pageId).classList.add("active");
 
-    document.querySelectorAll('.nav-item').forEach(item => {
-        item.classList.remove('active');
+    document.querySelectorAll(".nav-item").forEach(item => {
+        item.classList.remove("active");
     });
 
-    if (navItem) {
-        navItem.classList.add('active');
-    }
+    if (navItem) navItem.classList.add("active");
 }
 
-function openAuth() {
-    openPage('auth', null);
+function openAccount() {
+    navigate("authPage", null);
+    updateAccountUI();
 }
+
+function backToChats() {
+    closeMessageSubscription();
+    navigate("chatPage", document.querySelector(".nav-item"));
+}
+
+/* AUTHENTICATION */
 
 function toggleAuthMode() {
-    isLoginMode = !isLoginMode;
+    authLoginMode = !authLoginMode;
 
-    document.getElementById('authTitle').textContent =
-        isLoginMode ? 'Login' : 'Create Account';
+    document.getElementById("authTitle").textContent =
+        authLoginMode ? "Login" : "Create Account";
 
-    document.getElementById('authButton').textContent =
-        isLoginMode ? 'Login' : 'Create Account';
+    document.getElementById("authButton").textContent =
+        authLoginMode ? "Login" : "Create Account";
 
-    document.getElementById('username').style.display =
-        isLoginMode ? 'none' : 'block';
+    document.getElementById("username").classList.toggle(
+        "hidden",
+        authLoginMode
+    );
 
-    document.querySelector('.auth-switch').textContent =
-        isLoginMode
-        ? 'Need an account? Create Account'
-        : 'Already have an account? Login';
+    document.querySelector(".switch").textContent =
+        authLoginMode
+        ? "Need an account? Create Account"
+        : "Already have an account? Login";
 
-    document.getElementById('authMessage').textContent = '';
+    document.getElementById("authMessage").textContent = "";
 }
 
 async function submitAuth() {
-    const email = document.getElementById('email').value.trim();
-    const password = document.getElementById('password').value;
-    const username = document.getElementById('username').value.trim();
-    const message = document.getElementById('authMessage');
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+    const username = document.getElementById("username").value.trim();
+    const message = document.getElementById("authMessage");
 
-    message.textContent = 'Please wait...';
+    if (!email || !password) {
+        message.textContent = "Enter email and password.";
+        return;
+    }
+
+    message.textContent = "Please wait...";
 
     try {
-        if (isLoginMode) {
-            await vnavaLogin(email, password);
-            message.textContent = 'Login successful.';
+        if (authLoginMode) {
+            const { data, error } =
+                await vnavaClient.auth.signInWithPassword({
+                    email,
+                    password
+                });
+
+            if (error) throw error;
+
+            currentUser = data.user;
+            message.textContent = "Login successful.";
+            await afterLogin();
         } else {
             if (!username) {
-                message.textContent = 'Please enter username.';
+                message.textContent = "Enter username.";
                 return;
             }
 
-            await vnavaSignup(email, password, username);
-            message.textContent =
-                'Account created. Check your email if confirmation is enabled.';
+            const { data, error } =
+                await vnavaClient.auth.signUp({
+                    email,
+                    password,
+                    options: {
+                        data: {
+                            username: username,
+                            display_name: username
+                        }
+                    }
+                });
+
+            if (error) throw error;
+
+            if (data.session) {
+                currentUser = data.user;
+                message.textContent = "Account created.";
+                await afterLogin();
+            } else {
+                message.textContent =
+                    "Account created. Check your email for confirmation, then login.";
+            }
         }
     } catch (error) {
         message.textContent = error.message;
@@ -460,46 +623,562 @@ async function submitAuth() {
 }
 
 async function logoutUser() {
-    try {
-        await vnavaLogout();
-        document.getElementById('userInfo').style.display = 'none';
-        document.getElementById('welcomeBox').style.display = 'block';
-        openPage('chat', document.querySelector('.nav-item'));
-    } catch (error) {
+    closeMessageSubscription();
+
+    if (conversationSubscription) {
+        await vnavaClient.removeChannel(conversationSubscription);
+        conversationSubscription = null;
+    }
+
+    const { error } = await vnavaClient.auth.signOut();
+
+    if (error) {
         alert(error.message);
+        return;
+    }
+
+    currentUser = null;
+    currentConversation = null;
+    currentPartner = null;
+
+    updateAccountUI();
+    loadConversations();
+    loadPeople();
+
+    navigate("chatPage", document.querySelector(".nav-item"));
+}
+
+function updateAccountUI() {
+    const accountCard = document.getElementById("accountCard");
+    const accountEmail = document.getElementById("accountEmail");
+
+    if (currentUser) {
+        accountCard.classList.remove("hidden");
+        accountEmail.textContent = currentUser.email || "";
+    } else {
+        accountCard.classList.add("hidden");
     }
 }
 
-window.addEventListener('vnava-auth-change', function(event) {
-    const session = event.detail.session;
+/* SESSION */
 
-    if (session && session.user) {
-        document.getElementById('userInfo').style.display = 'block';
-        document.getElementById('welcomeBox').style.display = 'none';
-        document.getElementById('userEmail').textContent =
-            session.user.email || '';
+async function afterLogin() {
+    updateAccountUI();
+    await loadPeople();
+    await loadConversations();
 
-        openPage('chat', document.querySelector('.nav-item'));
+    navigate("chatPage", document.querySelector(".nav-item"));
+}
+
+async function initializeApp() {
+    const { data, error } = await vnavaClient.auth.getSession();
+
+    if (error) {
+        console.error(error.message);
+        return;
+    }
+
+    currentUser = data.session ? data.session.user : null;
+
+    if (currentUser) {
+        await afterLogin();
     } else {
-        document.getElementById('userInfo').style.display = 'none';
-        document.getElementById('welcomeBox').style.display = 'block';
+        loadConversations();
+        loadPeople();
     }
-});
 
-window.addEventListener('load', async function() {
+    vnavaClient.auth.onAuthStateChange((event, session) => {
+        currentUser = session ? session.user : null;
+        updateAccountUI();
+    });
+}
+
+/* PEOPLE / PROFILES */
+
+async function loadPeople() {
+    const container = document.getElementById("peopleList");
+
+    if (!currentUser) {
+        container.innerHTML =
+            '<div class="empty">Login to see people.</div>';
+        return;
+    }
+
+    container.innerHTML =
+        '<div class="empty">Loading profiles...</div>';
+
+    const { data, error } = await vnavaClient
+        .from("profiles")
+        .select("id,username,display_name,avatar_url,bio")
+        .neq("id", currentUser.id)
+        .order("username");
+
+    if (error) {
+        container.innerHTML =
+            '<div class="empty">Profiles error: ' +
+            escapeHTML(error.message) + '</div>';
+        return;
+    }
+
+    peopleCache = data || [];
+    renderPeople(peopleCache);
+}
+
+function renderPeople(people) {
+    const container = document.getElementById("peopleList");
+
+    if (!people.length) {
+        container.innerHTML =
+            '<div class="empty">No other profiles found yet.</div>';
+        return;
+    }
+
+    container.innerHTML = people.map(person => {
+        const name = person.display_name || person.username || "User";
+
+        return `
+        <div class="list-item"
+             onclick="startPrivateChat('${person.id}')">
+            <div class="avatar">${escapeHTML(initials(name))}</div>
+            <div class="item-info">
+                <div class="item-name">${escapeHTML(name)}</div>
+                <div class="item-sub">${escapeHTML(person.username || "")}</div>
+            </div>
+            <button class="secondary">Chat</button>
+        </div>`;
+    }).join("");
+}
+
+function filterPeople() {
+    const query = document.getElementById("peopleSearch")
+        .value.toLowerCase();
+
+    const filtered = peopleCache.filter(person => {
+        const name = (person.display_name || "").toLowerCase();
+        const username = (person.username || "").toLowerCase();
+
+        return name.includes(query) || username.includes(query);
+    });
+
+    renderPeople(filtered);
+}
+
+/* CONVERSATIONS */
+
+async function loadConversations() {
+    const container = document.getElementById("conversationList");
+
+    if (!currentUser) {
+        container.innerHTML =
+            '<div class="empty">Login to view conversations.</div>';
+        return;
+    }
+
+    container.innerHTML =
+        '<div class="empty">Loading conversations...</div>';
+
+    const { data: memberships, error: memberError } =
+        await vnavaClient
+            .from("conversation_members")
+            .select("conversation_id")
+            .eq("user_id", currentUser.id);
+
+    if (memberError) {
+        container.innerHTML =
+            '<div class="empty">Membership error: ' +
+            escapeHTML(memberError.message) + '</div>';
+        return;
+    }
+
+    const ids = [...new Set(
+        (memberships || []).map(item => item.conversation_id)
+    )];
+
+    if (!ids.length) {
+        conversationCache = [];
+        container.innerHTML =
+            '<div class="empty">No conversations yet.<br>Choose someone from People to start a chat.</div>';
+        return;
+    }
+
+    const { data: conversations, error: convError } =
+        await vnavaClient
+            .from("conversations")
+            .select("id,type,title,created_by,created_at")
+            .in("id", ids)
+            .order("created_at", { ascending: false });
+
+    if (convError) {
+        container.innerHTML =
+            '<div class="empty">Conversation error: ' +
+            escapeHTML(convError.message) + '</div>';
+        return;
+    }
+
+    conversationCache = conversations || [];
+
+    const { data: members, error: allMembersError } =
+        await vnavaClient
+            .from("conversation_members")
+            .select("conversation_id,user_id")
+            .in("conversation_id", ids);
+
+    if (allMembersError) {
+        container.innerHTML =
+            '<div class="empty">Members error: ' +
+            escapeHTML(allMembersError.message) + '</div>';
+        return;
+    }
+
+    const otherIds = [...new Set(
+        (members || [])
+            .filter(member => member.user_id !== currentUser.id)
+            .map(member => member.user_id)
+    )];
+
+    let profiles = [];
+
+    if (otherIds.length) {
+        const { data: profileData } = await vnavaClient
+            .from("profiles")
+            .select("id,username,display_name")
+            .in("id", otherIds);
+
+        profiles = profileData || [];
+    }
+
+    conversationCache = conversationCache.map(conversation => {
+        const member = (members || []).find(item =>
+            item.conversation_id === conversation.id &&
+            item.user_id !== currentUser.id
+        );
+
+        const profile = member
+            ? profiles.find(item => item.id === member.user_id)
+            : null;
+
+        return {
+            ...conversation,
+            partner: profile || null,
+            displayName: conversation.title ||
+                (profile
+                    ? profile.display_name || profile.username
+                    : "Conversation")
+        };
+    });
+
+    renderConversations(conversationCache);
+}
+
+function renderConversations(conversations) {
+    const container = document.getElementById("conversationList");
+
+    if (!conversations.length) {
+        container.innerHTML =
+            '<div class="empty">No conversations found.</div>';
+        return;
+    }
+
+    container.innerHTML = conversations.map(conversation => `
+        <div class="list-item"
+             onclick="openConversation('${conversation.id}')">
+            <div class="avatar">${escapeHTML(initials(conversation.displayName))}</div>
+            <div class="item-info">
+                <div class="item-name">${escapeHTML(conversation.displayName)}</div>
+                <div class="item-sub">${escapeHTML(conversation.type || "Chat")}</div>
+            </div>
+        </div>
+    `).join("");
+}
+
+function filterChats() {
+    const query = document.getElementById("chatSearch")
+        .value.toLowerCase();
+
+    renderConversations(
+        conversationCache.filter(conversation =>
+            (conversation.displayName || "").toLowerCase().includes(query)
+        )
+    );
+}
+
+/* CREATE PRIVATE CHAT */
+
+async function startPrivateChat(partnerId) {
+    if (!currentUser) {
+        openAccount();
+        document.getElementById("authMessage").textContent =
+            "Login first to start a conversation.";
+        return;
+    }
+
+    if (partnerId === currentUser.id) {
+        return;
+    }
+
     try {
-        const session = await vnavaGetSession();
+        // Check if a conversation already exists between these users.
+        const { data: myMemberships, error: myMembershipError } =
+            await vnavaClient
+                .from("conversation_members")
+                .select("conversation_id")
+                .eq("user_id", currentUser.id);
 
-        if (session && session.user) {
-            document.getElementById('userInfo').style.display = 'block';
-            document.getElementById('welcomeBox').style.display = 'none';
-            document.getElementById('userEmail').textContent =
-                session.user.email || '';
+        if (myMembershipError) throw myMembershipError;
+
+        const myConversationIds = (myMemberships || [])
+            .map(item => item.conversation_id);
+
+        if (myConversationIds.length) {
+            const { data: partnerMemberships, error: partnerError } =
+                await vnavaClient
+                    .from("conversation_members")
+                    .select("conversation_id")
+                    .eq("user_id", partnerId)
+                    .in("conversation_id", myConversationIds);
+
+            if (partnerError) throw partnerError;
+
+            const existingId = (partnerMemberships || [])
+                .map(item => item.conversation_id)
+                .find(id => myConversationIds.includes(id));
+
+            if (existingId) {
+                await openConversation(existingId);
+                return;
+            }
         }
+
+        // New direct conversation.
+        const { data: conversation, error: createError } =
+            await vnavaClient
+                .from("conversations")
+                .insert({
+                    type: "private",
+                    title: null,
+                    created_by: currentUser.id
+                })
+                .select("id,type,title,created_by,created_at")
+                .single();
+
+        if (createError) throw createError;
+
+        const { error: membershipError } =
+            await vnavaClient
+                .from("conversation_members")
+                .insert([
+                    {
+                        conversation_id: conversation.id,
+                        user_id: currentUser.id
+                    },
+                    {
+                        conversation_id: conversation.id,
+                        user_id: partnerId
+                    }
+                ]);
+
+        if (membershipError) throw membershipError;
+
+        await loadConversations();
+        await openConversation(conversation.id);
+
     } catch (error) {
-        console.error('Session error:', error);
+        alert("Could not start chat: " + error.message);
     }
-});
+}
+
+/* OPEN CHAT */
+
+async function openConversation(conversationId) {
+    if (!currentUser) {
+        openAccount();
+        return;
+    }
+
+    closeMessageSubscription();
+
+    currentConversation = conversationId;
+
+    const conversation = conversationCache.find(item =>
+        item.id === conversationId
+    );
+
+    currentPartner = conversation ? conversation.partner : null;
+
+    document.getElementById("roomName").textContent =
+        conversation
+            ? conversation.displayName
+            : "Conversation";
+
+    document.getElementById("roomAvatar").textContent =
+        initials(conversation
+            ? conversation.displayName
+            : "VN");
+
+    navigate("roomPage", null);
+
+    await loadMessages();
+
+    subscribeToMessages();
+}
+
+/* LOAD MESSAGES */
+
+async function loadMessages() {
+    const container = document.getElementById("chatMessages");
+
+    container.innerHTML =
+        '<div class="empty">Loading messages...</div>';
+
+    const { data, error } = await vnavaClient
+        .from("messages")
+        .select("id,conversation_id,sender_id,content,message_type,created_at,is_deleted")
+        .eq("conversation_id", currentConversation)
+        .eq("is_deleted", false)
+        .order("created_at", { ascending: true })
+        .limit(200);
+
+    if (error) {
+        container.innerHTML =
+            '<div class="empty">Message error: ' +
+            escapeHTML(error.message) + '</div>';
+        return;
+    }
+
+    renderMessages(data || []);
+}
+
+function renderMessages(messages) {
+    const container = document.getElementById("chatMessages");
+
+    if (!messages.length) {
+        container.innerHTML =
+            '<div class="empty">No messages yet. Send the first message.</div>';
+        return;
+    }
+
+    container.innerHTML = messages.map(message => {
+        const mine = message.sender_id === currentUser.id;
+
+        const date = message.created_at
+            ? new Date(message.created_at).toLocaleTimeString([], {
+                hour: "2-digit",
+                minute: "2-digit"
+            })
+            : "";
+
+        return `
+        <div class="bubble ${mine ? "mine" : "theirs"}">
+            ${escapeHTML(message.content || "")}
+            <div class="bubble-meta">${date}</div>
+        </div>`;
+    }).join("");
+
+    container.scrollTop = container.scrollHeight;
+}
+
+/* SEND MESSAGE */
+
+async function sendMessage() {
+    if (!currentUser || !currentConversation) {
+        alert("Open a conversation first.");
+        return;
+    }
+
+    const input = document.getElementById("messageInput");
+    const content = input.value.trim();
+
+    if (!content) return;
+
+    input.disabled = true;
+
+    try {
+        const { error } = await vnavaClient
+            .from("messages")
+            .insert({
+                conversation_id: currentConversation,
+                sender_id: currentUser.id,
+                content: content,
+                message_type: "text",
+                is_deleted: false,
+                is_edited: false,
+                is_pinned: false
+            });
+
+        if (error) throw error;
+
+        input.value = "";
+
+    } catch (error) {
+        alert("Message failed: " + error.message);
+    } finally {
+        input.disabled = false;
+        input.focus();
+    }
+}
+
+/* REALTIME */
+
+function subscribeToMessages() {
+    if (!currentConversation) return;
+
+    messageSubscription = vnavaClient
+        .channel("vnava-messages-" + currentConversation)
+        .on(
+            "postgres_changes",
+            {
+                event: "INSERT",
+                schema: "public",
+                table: "messages",
+                filter: "conversation_id=eq." + currentConversation
+            },
+            async payload => {
+                const newMessage = payload.new;
+
+                if (!newMessage) return;
+
+                // Reload the conversation to keep message ordering correct.
+                await loadMessages();
+            }
+        )
+        .subscribe(status => {
+            console.log("V NAVA realtime status:", status);
+        });
+}
+
+function closeMessageSubscription() {
+    if (messageSubscription) {
+        vnavaClient.removeChannel(messageSubscription);
+        messageSubscription = null;
+    }
+}
+
+/* HELPERS */
+
+function initials(name) {
+    if (!name) return "VN";
+
+    return name
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(part => part[0] || "")
+        .join("")
+        .toUpperCase();
+}
+
+function escapeHTML(value) {
+    return String(value || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+/* STARTUP */
+
+window.addEventListener("load", initializeApp);
 </script>
 
 </body>
