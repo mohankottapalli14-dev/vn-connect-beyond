@@ -6,6 +6,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>V NAVA</title>
 
+<!-- Supabase Integration -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+
 <style>
 * {
     box-sizing: border-box;
@@ -206,7 +210,9 @@ body {
         <h2>Welcome to V NAVA</h2>
         <p>Your conversations, your connections.<br>
         Messages that move with you.</p>
-        <button class="primary-button" onclick="alert('Chat service will be connected in the next development step.')">
+
+        <button class="primary-button"
+        onclick="alert('Chat service will be connected in the next development step.')">
             Start Chat
         </button>
     </div>
@@ -231,6 +237,7 @@ body {
 <div id="status" class="page">
     <div class="section-title">Status</div>
     <div class="subtitle">Share moments with your contacts</div>
+
     <div class="welcome">
         <div class="logo-circle">＋</div>
         <h2>My Status</h2>
@@ -241,6 +248,7 @@ body {
 <div id="calls" class="page">
     <div class="section-title">Calls</div>
     <div class="subtitle">Voice and video calls</div>
+
     <div class="welcome">
         <div class="logo-circle">☎</div>
         <h2>Your Calls</h2>
@@ -250,6 +258,7 @@ body {
 
 <div id="camera" class="page">
     <div class="section-title">Camera</div>
+
     <div class="welcome">
         <div class="logo-circle">📷</div>
         <h2>Capture Moments</h2>
@@ -260,6 +269,7 @@ body {
 <div id="contacts" class="page">
     <div class="section-title">Contacts</div>
     <div class="subtitle">People you can connect with</div>
+
     <div class="welcome">
         <div class="logo-circle">♙</div>
         <h2>Your Contacts</h2>
@@ -271,15 +281,19 @@ body {
     <div class="nav-item active" onclick="openPage('chat', this)">
         <span class="nav-icon">▣</span>Chat
     </div>
+
     <div class="nav-item" onclick="openPage('status', this)">
         <span class="nav-icon">◉</span>Status
     </div>
+
     <div class="nav-item" onclick="openPage('calls', this)">
         <span class="nav-icon">☎</span>Calls
     </div>
+
     <div class="nav-item" onclick="openPage('camera', this)">
         <span class="nav-icon">▧</span>Camera
     </div>
+
     <div class="nav-item" onclick="openPage('contacts', this)">
         <span class="nav-icon">♙</span>Contacts
     </div>
