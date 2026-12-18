@@ -1,4 +1,3 @@
-
 package com.vnava.app
 
 import android.os.Bundle
@@ -27,6 +26,7 @@ class MainActivity : AppCompatActivity() {
         webView.loadUrl("file:///android_asset/index.html")
     }
 
+    @Suppress("DEPRECATION")
     override fun onBackPressed() {
         if (webView.canGoBack()) {
             webView.goBack()
