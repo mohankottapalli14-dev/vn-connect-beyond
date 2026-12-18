@@ -6,9 +6,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>V NAVA</title>
 
-<!-- Supabase Integration -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
+<script src="auth.js"></script>
 
 <style>
 * {
@@ -121,6 +121,7 @@ body {
     background: linear-gradient(135deg, #00a8ff, #0055cc);
     color: white;
     font-weight: bold;
+    cursor: pointer;
 }
 
 .feature {
@@ -187,6 +188,63 @@ body {
 .page.active {
     display: block;
 }
+
+.auth-card {
+    margin: 18px;
+    padding: 20px;
+    border-radius: 18px;
+    background: #101827;
+    border: 1px solid #164a76;
+}
+
+.auth-card h2 {
+    color: #42d9ff;
+    margin-bottom: 16px;
+}
+
+.auth-input {
+    width: 100%;
+    padding: 13px;
+    margin: 8px 0;
+    border-radius: 10px;
+    border: 1px solid #25425f;
+    background: #050811;
+    color: white;
+    outline: none;
+}
+
+.auth-input:focus {
+    border-color: #00a8ff;
+}
+
+.auth-message {
+    margin-top: 12px;
+    color: #42d9ff;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.auth-switch {
+    margin-top: 16px;
+    color: #42d9ff;
+    font-size: 13px;
+    text-align: center;
+    cursor: pointer;
+}
+
+.user-info {
+    display: none;
+    margin: 18px;
+    padding: 18px;
+    border: 1px solid #164a76;
+    border-radius: 16px;
+    background: #101827;
+}
+
+.user-info h3 {
+    color: #42d9ff;
+    margin-bottom: 10px;
+}
 </style>
 </head>
 
@@ -194,7 +252,7 @@ body {
 <div class="app">
 
 <header class="header">
-    <span class="header-actions">⋮</span>
+    <span class="header-actions" onclick="openAuth()">👤</span>
     <div class="brand">V NAVA</div>
     <div class="tagline">MESSAGES THAT MOVE WITH YOU</div>
 </header>
@@ -205,16 +263,21 @@ body {
 
     <div class="search">⌕ &nbsp; Search chats</div>
 
-    <div class="welcome">
+    <div id="welcomeBox" class="welcome">
         <div class="logo-circle">VN</div>
         <h2>Welcome to V NAVA</h2>
         <p>Your conversations, your connections.<br>
         Messages that move with you.</p>
 
-        <button class="primary-button"
-        onclick="alert('Chat service will be connected in the next development step.')">
-            Start Chat
+        <button class="primary-button" onclick="openAuth()">
+            Login / Create Account
         </button>
+    </div>
+
+    <div id="userInfo" class="user-info">
+        <h3>V NAVA Account</h3>
+        <p id="userEmail"></p>
+        <button class="primary-button" onclick="logoutUser()">Logout</button>
     </div>
 
     <div class="feature">
@@ -230,6 +293,35 @@ body {
         <div>
             <div class="feature-text">V NAVA Experience</div>
             <div class="feature-desc">Built for connected communication</div>
+        </div>
+    </div>
+</div>
+
+<div id="auth" class="page">
+    <div class="section-title">Account</div>
+    <div class="subtitle">Login or create your V NAVA account</div>
+
+    <div class="auth-card">
+        <h2 id="authTitle">Create Account</h2>
+
+        <input id="username" class="auth-input"
+               type="text" placeholder="Username">
+
+        <input id="email" class="auth-input"
+               type="email" placeholder="Email address">
+
+        <input id="password" class="auth-input"
+               type="password" placeholder="Password">
+
+        <button id="authButton" class="primary-button"
+                onclick="submitAuth()">
+            Create Account
+        </button>
+
+        <div id="authMessage" class="auth-message"></div>
+
+        <div class="auth-switch" onclick="toggleAuthMode()">
+            Already have an account? Login
         </div>
     </div>
 </div>
@@ -281,19 +373,15 @@ body {
     <div class="nav-item active" onclick="openPage('chat', this)">
         <span class="nav-icon">▣</span>Chat
     </div>
-
     <div class="nav-item" onclick="openPage('status', this)">
         <span class="nav-icon">◉</span>Status
     </div>
-
     <div class="nav-item" onclick="openPage('calls', this)">
         <span class="nav-icon">☎</span>Calls
     </div>
-
     <div class="nav-item" onclick="openPage('camera', this)">
         <span class="nav-icon">▧</span>Camera
     </div>
-
     <div class="nav-item" onclick="openPage('contacts', this)">
         <span class="nav-icon">♙</span>Contacts
     </div>
@@ -302,6 +390,8 @@ body {
 </div>
 
 <script>
+let isLoginMode = false;
+
 function openPage(pageId, navItem) {
     document.querySelectorAll('.page').forEach(page => {
         page.classList.remove('active');
@@ -313,8 +403,103 @@ function openPage(pageId, navItem) {
         item.classList.remove('active');
     });
 
-    navItem.classList.add('active');
+    if (navItem) {
+        navItem.classList.add('active');
+    }
 }
+
+function openAuth() {
+    openPage('auth', null);
+}
+
+function toggleAuthMode() {
+    isLoginMode = !isLoginMode;
+
+    document.getElementById('authTitle').textContent =
+        isLoginMode ? 'Login' : 'Create Account';
+
+    document.getElementById('authButton').textContent =
+        isLoginMode ? 'Login' : 'Create Account';
+
+    document.getElementById('username').style.display =
+        isLoginMode ? 'none' : 'block';
+
+    document.querySelector('.auth-switch').textContent =
+        isLoginMode
+        ? 'Need an account? Create Account'
+        : 'Already have an account? Login';
+
+    document.getElementById('authMessage').textContent = '';
+}
+
+async function submitAuth() {
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const username = document.getElementById('username').value.trim();
+    const message = document.getElementById('authMessage');
+
+    message.textContent = 'Please wait...';
+
+    try {
+        if (isLoginMode) {
+            await vnavaLogin(email, password);
+            message.textContent = 'Login successful.';
+        } else {
+            if (!username) {
+                message.textContent = 'Please enter username.';
+                return;
+            }
+
+            await vnavaSignup(email, password, username);
+            message.textContent =
+                'Account created. Check your email if confirmation is enabled.';
+        }
+    } catch (error) {
+        message.textContent = error.message;
+    }
+}
+
+async function logoutUser() {
+    try {
+        await vnavaLogout();
+        document.getElementById('userInfo').style.display = 'none';
+        document.getElementById('welcomeBox').style.display = 'block';
+        openPage('chat', document.querySelector('.nav-item'));
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+window.addEventListener('vnava-auth-change', function(event) {
+    const session = event.detail.session;
+
+    if (session && session.user) {
+        document.getElementById('userInfo').style.display = 'block';
+        document.getElementById('welcomeBox').style.display = 'none';
+        document.getElementById('userEmail').textContent =
+            session.user.email || '';
+
+        openPage('chat', document.querySelector('.nav-item'));
+    } else {
+        document.getElementById('userInfo').style.display = 'none';
+        document.getElementById('welcomeBox').style.display = 'block';
+    }
+});
+
+window.addEventListener('load', async function() {
+    try {
+        const session = await vnavaGetSession();
+
+        if (session && session.user) {
+            document.getElementById('userInfo').style.display = 'block';
+            document.getElementById('welcomeBox').style.display = 'none';
+            document.getElementById('userEmail').textContent =
+                session.user.email || '';
+        }
+    } catch (error) {
+        console.error('Session error:', error);
+    }
+});
 </script>
 
 </body>
