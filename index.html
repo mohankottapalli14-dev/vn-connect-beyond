@@ -9,116 +9,297 @@
 <style>
 * {
     box-sizing: border-box;
+    margin: 0;
+    padding: 0;
 }
 
 body {
-    margin: 0;
-    background: #050914;
-    color: white;
+    background: #050811;
+    color: #ffffff;
     font-family: Arial, sans-serif;
 }
 
-header {
-    padding: 22px;
-    background: linear-gradient(135deg, #06152e, #087bff);
-    box-shadow: 0 4px 20px #007bff55;
+.app {
+    min-height: 100vh;
+    padding-bottom: 78px;
 }
 
-header h1 {
-    margin: 0;
-    font-size: 28px;
+.header {
+    padding: 22px 18px;
+    background: linear-gradient(135deg, #101827, #06101e);
+    border-bottom: 1px solid #123c60;
 }
 
-header p {
-    margin: 6px 0 0;
-    font-size: 11px;
+.brand {
+    font-size: 27px;
+    font-weight: 900;
+    letter-spacing: 3px;
+    color: #00a8ff;
+    text-shadow: 0 0 14px #0077ff;
+}
+
+.tagline {
+    font-size: 10px;
     letter-spacing: 2px;
+    color: #a9b7cc;
+    margin-top: 5px;
 }
 
-.tabs {
-    display: flex;
-    justify-content: space-around;
-    padding: 15px 5px;
-    background: #0b1425;
+.header-actions {
+    float: right;
+    color: #42d9ff;
+    font-size: 22px;
 }
 
-.tabs button {
-    background: transparent;
-    color: #8dbdff;
-    border: none;
-    font-size: 15px;
+.section-title {
+    padding: 22px 18px 10px;
+    font-size: 22px;
+    font-weight: bold;
 }
 
-.content {
-    padding: 20px;
+.subtitle {
+    padding: 0 18px;
+    font-size: 13px;
+    color: #879bb5;
+}
+
+.search {
+    margin: 18px;
+    padding: 13px;
+    background: #101827;
+    border: 1px solid #153755;
+    border-radius: 14px;
+    color: #8ea4bd;
 }
 
 .welcome {
-    margin-top: 30px;
-    padding: 22px;
-    border-radius: 18px;
-    background: linear-gradient(145deg, #10264a, #07101f);
-    border: 1px solid #1683ff;
+    margin: 20px 18px;
+    padding: 28px 18px;
+    text-align: center;
+    background: linear-gradient(145deg, #101d31, #080d18);
+    border: 1px solid #164a76;
+    border-radius: 20px;
+    box-shadow: 0 0 18px #001d38;
+}
+
+.logo-circle {
+    width: 76px;
+    height: 76px;
+    margin: auto;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 27px;
+    font-weight: 900;
+    color: white;
+    background: linear-gradient(145deg, #00a8ff, #003c88);
+    box-shadow: 0 0 25px #0077ff66;
 }
 
 .welcome h2 {
-    color: #4ba3ff;
+    margin-top: 18px;
+    color: #42d9ff;
 }
 
-.nav {
+.welcome p {
+    margin-top: 10px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #a9b7cc;
+}
+
+.primary-button {
+    margin-top: 20px;
+    padding: 13px 24px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #00a8ff, #0055cc);
+    color: white;
+    font-weight: bold;
+}
+
+.feature {
+    margin: 12px 18px;
+    padding: 16px;
+    border: 1px solid #172c45;
+    border-radius: 14px;
+    background: #0b1321;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.feature-icon {
+    font-size: 25px;
+    color: #42d9ff;
+}
+
+.feature-text {
+    font-weight: bold;
+}
+
+.feature-desc {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #8ea4bd;
+}
+
+.bottom-nav {
     position: fixed;
     bottom: 0;
+    left: 0;
     width: 100%;
     display: flex;
     justify-content: space-around;
-    padding: 16px;
-    background: #0b1425;
+    padding: 10px 3px 12px;
+    background: #080e19;
+    border-top: 1px solid #16416a;
 }
 
-.nav button {
-    color: #4ba3ff;
-    background: none;
-    border: none;
+.nav-item {
+    flex: 1;
+    text-align: center;
+    color: #8295ad;
+    font-size: 10px;
+    cursor: pointer;
+}
+
+.nav-icon {
+    display: block;
+    font-size: 22px;
+    margin-bottom: 5px;
+}
+
+.nav-item.active {
+    color: #00a8ff;
+    text-shadow: 0 0 10px #0077ff;
+}
+
+.page {
+    display: none;
+}
+
+.page.active {
+    display: block;
 }
 </style>
 </head>
 
 <body>
+<div class="app">
 
-<header>
-    <h1>V NAVA</h1>
-    <p>MESSAGES THAT MOVE WITH YOU</p>
+<header class="header">
+    <span class="header-actions">⋮</span>
+    <div class="brand">V NAVA</div>
+    <div class="tagline">MESSAGES THAT MOVE WITH YOU</div>
 </header>
 
-<div class="tabs">
-    <button onclick="showPage('Chat')">Chat</button>
-    <button onclick="showPage('Status')">Status</button>
-    <button onclick="showPage('Calls')">Calls</button>
-    <button onclick="showPage('Camera')">Camera</button>
-    <button onclick="showPage('Contacts')">Contacts</button>
-</div>
+<div id="chat" class="page active">
+    <div class="section-title">Messages</div>
+    <div class="subtitle">Connect with your people</div>
 
-<div class="content" id="content">
+    <div class="search">⌕ &nbsp; Search chats</div>
+
     <div class="welcome">
+        <div class="logo-circle">VN</div>
         <h2>Welcome to V NAVA</h2>
-        <p>Your messaging app is starting.</p>
-        <p>Chat, Status, Calls, Camera and Contacts.</p>
+        <p>Your conversations, your connections.<br>
+        Messages that move with you.</p>
+        <button class="primary-button" onclick="alert('Chat service will be connected in the next development step.')">
+            Start Chat
+        </button>
+    </div>
+
+    <div class="feature">
+        <div class="feature-icon">🔒</div>
+        <div>
+            <div class="feature-text">Private Conversations</div>
+            <div class="feature-desc">Your messaging space</div>
+        </div>
+    </div>
+
+    <div class="feature">
+        <div class="feature-icon">⚡</div>
+        <div>
+            <div class="feature-text">V NAVA Experience</div>
+            <div class="feature-desc">Built for connected communication</div>
+        </div>
     </div>
 </div>
 
-<div class="nav">
-    <button onclick="showPage('Chat')">Chat</button>
-    <button onclick="showPage('Status')">Status</button>
-    <button onclick="showPage('Calls')">Calls</button>
+<div id="status" class="page">
+    <div class="section-title">Status</div>
+    <div class="subtitle">Share moments with your contacts</div>
+    <div class="welcome">
+        <div class="logo-circle">＋</div>
+        <h2>My Status</h2>
+        <p>Status sharing will be connected in a future step.</p>
+    </div>
+</div>
+
+<div id="calls" class="page">
+    <div class="section-title">Calls</div>
+    <div class="subtitle">Voice and video calls</div>
+    <div class="welcome">
+        <div class="logo-circle">☎</div>
+        <h2>Your Calls</h2>
+        <p>Calling service will be connected in a future step.</p>
+    </div>
+</div>
+
+<div id="camera" class="page">
+    <div class="section-title">Camera</div>
+    <div class="welcome">
+        <div class="logo-circle">📷</div>
+        <h2>Capture Moments</h2>
+        <p>Camera functionality will be connected in a future step.</p>
+    </div>
+</div>
+
+<div id="contacts" class="page">
+    <div class="section-title">Contacts</div>
+    <div class="subtitle">People you can connect with</div>
+    <div class="welcome">
+        <div class="logo-circle">♙</div>
+        <h2>Your Contacts</h2>
+        <p>Contact access will be connected in a future step.</p>
+    </div>
+</div>
+
+<nav class="bottom-nav">
+    <div class="nav-item active" onclick="openPage('chat', this)">
+        <span class="nav-icon">▣</span>Chat
+    </div>
+    <div class="nav-item" onclick="openPage('status', this)">
+        <span class="nav-icon">◉</span>Status
+    </div>
+    <div class="nav-item" onclick="openPage('calls', this)">
+        <span class="nav-icon">☎</span>Calls
+    </div>
+    <div class="nav-item" onclick="openPage('camera', this)">
+        <span class="nav-icon">▧</span>Camera
+    </div>
+    <div class="nav-item" onclick="openPage('contacts', this)">
+        <span class="nav-icon">♙</span>Contacts
+    </div>
+</nav>
+
 </div>
 
 <script>
-function showPage(page) {
-    document.getElementById("content").innerHTML =
-        '<div class="welcome">' +
-        '<h2>' + page + '</h2>' +
-        '<p>V NAVA ' + page + ' screen</p>' +
-        '</div>';
+function openPage(pageId, navItem) {
+    document.querySelectorAll('.page').forEach(page => {
+        page.classList.remove('active');
+    });
+
+    document.getElementById(pageId).classList.add('active');
+
+    document.querySelectorAll('.nav-item').forEach(item => {
+        item.classList.remove('active');
+    });
+
+    navItem.classList.add('active');
 }
 </script>
 
