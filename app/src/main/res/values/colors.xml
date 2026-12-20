@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <color name="vnava_black">#050811</color>
-    <color name="vnava_blue">#00A8FF</color>
-    <color name="vnava_blue_light">#42D9FF</color>
-    <color name="vnava_surface">#101827</color>
-    <color name="vnava_white">#FFFFFF</color>
-    <color name="vnava_text_secondary">#A9B7CC</color>
-</resources>
