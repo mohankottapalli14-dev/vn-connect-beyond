@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VN Chat</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#dfe7ec}
+#app{max-width:480px;margin:auto;height:100dvh;background:#fff;display:flex;flex-direction:column}
+header{background:#229ED9;color:#fff;padding:14px 16px}
+header b{font-size:22px}
+header small{display:block;font-size:12px}
+#login{flex:1;display:flex;flex-direction:column;justify-content:center;padding:28px;text-align:center}
+.logo{font-size:70px}
+input{width:100%;padding:14px;margin:8px 0;border:1px solid #bbb;border-radius:10px;font-size:16px}
+.btn{width:100%;padding:14px;background:#229ED9;color:#fff;border:0;border-radius:10px;font-size:17px;font-weight:bold}
+#home,#room{display:none;flex:1;flex-direction:column;min-height:0}
+#search{margin:10px;width:auto}
+.chat{display:flex;gap:12px;padding:13px 16px;border-bottom:1px solid #eee;cursor:pointer;align-items:center}
+.ava{width:52px;height:52px;min-width:52px;border-radius:50%;background:#229ED9;color:#fff;display:grid;place-items:center;font-size:21px;font-weight:bold}
+.name{font-weight:bold}
+.last{color:#666;font-size:14px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
+.time{margin-left:auto;color:#888;font-size:12px}
+#add{position:fixed;right:22px;bottom:24px;width:58px;height:58px;border-radius:50%;background:#229ED9;color:#fff;border:0;font-size:28px}
+#msgs{flex:1;overflow:auto;padding:14px;background:#dfe7ec}
+.b{max-width:78%;padding:9px 12px;border-radius:12px;margin:6px 0;background:#fff;word-wrap:break-word}
+.me{margin-left:auto;background:#d9fdd3}
+.who{font-size:12px;color:#229ED9;font-weight:bold}
+.t{font-size:11px;color:#777;text-align:right}
+.bar{display:flex;gap:8px;padding:9px;background:#fff}
+.bar input{flex:1;margin:0;border-radius:24px}
+.send{width:50px;height:50px;border-radius:50%;border:0;background:#229ED9;color:#fff;font-size:20px}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+<b id="htitle">VN Chat</b>
+<small>Meeku Mee Vallaki - Fast &amp; Safe Chat</small>
+</header>
+
+<div id="login">
+<div class="logo">✈️</div>
+<h1>VN Chat</h1>
+<p>Meeku Mee Vallaki - Fast &amp; Safe Chat</p>
+<input id="myname" placeholder="Mee peru rayandi">
+<input id="phone" type="tel" placeholder="Mobile number">
+<button class="btn" onclick="login()">Login</button>
+</div>
+
+<div id="home">
+<input id="search" placeholder="Search" oninput="render()">
+<div id="list" style="overflow:auto"></div>
+<button id="add" onclick="addChat()">+</button>
+</div>
+
+<div id="room">
+<div style="padding:10px;background:#fff">
+<button onclick="goHome()">← Back</button>
+<b id="roomName"></b>
+</div>
+<div id="msgs"></div>
+<div class="bar">
+<input id="inp" placeholder="Message rayandi">
+<button class="send" onclick="send()">➤</button>
+</div>
+</div>
+</div>
+
+<script>
+let me = localStorage.getItem("vn_name") || "";
+let chats = JSON.parse(localStorage.getItem("vn_chats") || "null") || [
+ {name:"Ramesh", msgs:[["Ramesh","Repu vastava?","10:30"]]},
+ {name:"Suresh", msgs:[["Suresh","Ok anna","9:15"]]},
+ {name:"Family Group", msgs:[["Amma","Tiffin chesara?","8:00"]]},
+ {name:"Vihan Suraksha", msgs:[["Vihan Suraksha","Blood kavali","Yesterday"]]}
+];
+let cur = -1;
+
+function save(){
+ localStorage.setItem("vn_chats", JSON.stringify(chats));
+ localStorage.setItem("vn_name", me);
+}
+function show(id){
+ ["login","home","room"].forEach(x =>
+  document.getElementById(x).style.display = x===id ? "flex" : "none");
+}
+function login(){
+ let n = document.getElementById("myname").value.trim();
+ if(!n){ alert("Mee peru rayandi"); return; }
+ me = n; save(); show("home"); render();
+}
+function render(){
+ let q = document.getElementById("search").value.toLowerCase();
+ document.getElementById("list").innerHTML = chats
+ .map((c,i)=>({c,i}))
+ .filter(x=>x.c.name.toLowerCase().includes(q))
+ .map(x=>{
+   let last = x.c.msgs[x.c.msgs.length-1] || ["","", ""];
+   return `<div class="chat" onclick="openChat(${x.i})">
+     <div class="ava">${x.c.name[0]}</div>
+     <div><div class="name">${x.c.name}</div>
+     <div class="last">${last[1]}</div></div>
+     <div class="time">${last[2]}</div></div>`;
+ }).join("");
+}
+function addChat(){
+ let n = prompt("Kottha peru / Group peru rayandi");
+ if(!n) return;
+ chats.unshift({name:n, msgs:[]});
+ save(); render();
+}
+function openChat(i){
+ cur=i;
+ document.getElementById("roomName").textContent = chats[i].name;
+ show("room"); draw();
+}
+function goHome(){ show("home"); render(); }
+function draw(){
+ document.getElementById("msgs").innerHTML =
+ chats[cur].msgs.map(m =>
+  `<div class="b ${m[0]===me?'me':''}">
+     <div class="who">${m[0]}</div>${m[1]}
+     <div class="t">${m[2]} ${m[0]===me?'✓✓':''}</div>
+   </div>`).join("");
+ let box=document.getElementById("msgs");
+ box.scrollTop=box.scrollHeight;
+}
+function send(){
+ let inp=document.getElementById("inp");
+ if(!inp.value.trim()) return;
+ let time=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+ chats[cur].msgs.push([me, inp.value.trim(), time]);
+ inp.value=""; save(); draw();
+}
+document.getElementById("inp").onkeydown=e=>{
+ if(e.key==="Enter") send();
+};
+if(me){ show("home"); render(); }
+</script>
+</body>
+</html>
